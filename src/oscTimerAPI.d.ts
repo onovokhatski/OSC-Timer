@@ -11,6 +11,19 @@ declare global {
         durationMs: number | null;
     }
 
+    type DisplayDesignId = 'classic' | 'minimal' | string;
+    type DisplayTheme = 'dark' | 'light';
+    type DisplaySize = 'sm' | 'md' | 'lg' | 'xl';
+
+    interface DisplayConfigPartial {
+        designId?: DisplayDesignId;
+        theme?: DisplayTheme;
+        accentColor?: string;
+        size?: DisplaySize;
+        label?: string;
+        showStatus?: boolean;
+    }
+
     interface OscTimerAPI {
         onTick: (cb: (state: TimerState) => void) => void;
         startCountup: () => void;
@@ -18,6 +31,9 @@ declare global {
         stop: () => void;
         reset: () => void;
         setExternalValue: (ms: number) => void;
+
+        // 🔹 Новое: изменение внешнего вида таймера
+        setDisplayConfig: (partialConfig: DisplayConfigPartial) => void;
     }
 
     interface Window {

@@ -384,6 +384,7 @@ function App() {
                             >
                                 <option value="classic">classic</option>
                                 <option value="minimal">minimal</option>
+                                <option value="circular">circular</option>
                             </select>
                         </label>
 
@@ -548,7 +549,9 @@ function App() {
                         }}
                     >
                         Открой на внешнем устройстве:<br />
-                        <code>http://ТВОЙ-IP:5173/timer.html</code>
+                        <code>
+                            http://{window.location.hostname}:{window.location.port}/timer.html
+                        </code>
                         <br />
                         Этот экран будет использовать выбранный дизайн и стили.
                     </div>
