@@ -23,6 +23,7 @@ export const classicDesign: TimerDesign = (() => {
     let dotEl: HTMLSpanElement;
     let barOuter: HTMLDivElement;
     let barInner: HTMLDivElement;
+    let digitColorCache = '#f9fafb';
 
     const design: TimerDesign = {
         id: 'classic',
@@ -31,7 +32,7 @@ export const classicDesign: TimerDesign = (() => {
             api.root.innerHTML = '';
 
             container = document.createElement('div');
-            container.style.minWidth = 'min(90vw, 640px)';
+            // container.style.minWidth = 'min(90vw, 640px)';
             container.style.maxWidth = '960px';
             container.style.padding = '1.5rem 2.5rem';
             container.style.borderRadius = '1.5rem';
@@ -107,20 +108,46 @@ export const classicDesign: TimerDesign = (() => {
 
         applyConfig(config: DisplayConfig) {
             const root = document.documentElement;
+            const body = document.body as HTMLBodyElement | null;
+            const digit =
+                config.digitColor ||
+                (config.theme === 'light' ? '#020617' : '#f9fafb');
+            digitColorCache = digit;
 
-            // тема
-            if (config.theme === 'light') {
-                root.style.setProperty('--bg-color', '#f9fafb');
-                root.style.setProperty('--fg-color', '#020617');
+            // прозрачность страницы (оверлей-режим)
+            if (config.pageTransparent === true) {
+                root.style.setProperty('--bg-color', 'transparent');
+                // оставляем читаемый цвет текста в зависимости от темы
+                if (config.theme === 'light') {
+                    root.style.setProperty('--fg-color', '#020617');
+                } else {
+                    root.style.setProperty('--fg-color', '#f9fafb');
+                }
+                if (body) {
+                    body.style.backgroundColor = 'transparent';
+                }
             } else {
-                root.style.setProperty('--bg-color', '#050810');
-                root.style.setProperty('--fg-color', '#f9fafb');
+                // обычный режим: светлая / тёмная тема
+                if (config.theme === 'light') {
+                    root.style.setProperty('--bg-color', '#f9fafb');
+                    root.style.setProperty('--fg-color', '#020617');
+                    if (body) body.style.backgroundColor = '#f9fafb';
+                } else {
+                    root.style.setProperty('--bg-color', '#050810');
+                    root.style.setProperty('--fg-color', '#f9fafb');
+                    if (body) body.style.backgroundColor = '#050810';
+                }
             }
 
             const accent = config.accentColor || '#00e0ff';
+            // сохраняем accent в CSS-переменной, чтобы использовать в updateState
+            root.style.setProperty('--accent-color', accent);
+            root.style.setProperty('--digit-color', digit);
+
             container.style.borderColor = accent + '55';
             barInner.style.background = accent;
             labelEl.style.color = accent;
+            timeEl.style.color = digit;
 
             // размер
             switch (config.size) {
@@ -147,6 +174,10 @@ export const classicDesign: TimerDesign = (() => {
 
         updateState(state: TimerState) {
             if (!timeEl || !statusEl) return;
+
+            const root = document.documentElement;
+            const cssDigit =
+                root.style.getPropertyValue('--digit-color') || digitColorCache;
 
             timeEl.textContent = formatTime(state.valueMs);
 
@@ -182,20 +213,24 @@ export const classicDesign: TimerDesign = (() => {
 
                 // цвет бар/времени
                 if (clamped <= 0.1) {
+                    // жёсткое предупреждение — всегда красный
                     barInner.style.background = '#f97373';
                     timeEl.style.color = '#fecaca';
                 } else if (clamped <= 0.25) {
+                    // мягкое предупреждение — жёлтый
                     barInner.style.background = '#facc15';
                     timeEl.style.color = '#fef3c7';
                 } else {
                     const accent =
                         document.documentElement.style.getPropertyValue('--accent-color') || '#22d3ee';
                     barInner.style.background = accent;
-                    timeEl.style.color = 'var(--fg-color)';
+                    // в обычном режиме используем выбранный цвет цифр
+                    timeEl.style.color = cssDigit || 'var(--fg-color)';
                 }
             } else {
                 barInner.style.width = '0%';
-                timeEl.style.color = 'var(--fg-color)';
+                // вне countdown всегда используем digitColor
+                timeEl.style.color = cssDigit || 'var(--fg-color)';
             }
         },
     };

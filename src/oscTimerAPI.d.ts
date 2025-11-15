@@ -22,6 +22,8 @@ declare global {
         size?: DisplaySize;
         label?: string;
         showStatus?: boolean;
+        pageTransparent?: boolean;
+        digitColor?: string;
     }
 
     interface OscTimerAPI {
@@ -31,9 +33,11 @@ declare global {
         stop: () => void;
         reset: () => void;
         setExternalValue: (ms: number) => void;
-
-        // 🔹 Новое: изменение внешнего вида таймера
         setDisplayConfig: (partialConfig: DisplayConfigPartial) => void;
+        setPreset(payload: {
+            mode: 'countup' | 'countdown' | 'external';
+            durationMs: number | null;
+        }): void;
     }
 
     interface Window {

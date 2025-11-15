@@ -20,6 +20,8 @@ let displayConfig = {
     size: 'lg',               // 'sm' | 'md' | 'lg' | 'xl'
     label: 'SHOW TIMER',      // текст над таймером
     showStatus: true,         // показывать строку статуса
+    pageTransparent: false,
+    digitColor: '#e5f9ff',    // цвет цифр таймера по умолчанию
 };
 
 function createWindow() {
@@ -134,6 +136,15 @@ function startTimerLoop() {
         BrowserWindow.getAllWindows().forEach((win) => {
             win.webContents.send('display:config', displayConfig);
         });
+    });
+
+    ipcMain.on('timer:setPreset', (_event, payload) => {
+        if (!payload) return;
+        const { mode, durationMs } = payload;
+        if (!mode) return;
+        if (typeof timerEngine.setPreset === 'function') {
+            timerEngine.setPreset(mode, durationMs);
+        }
     });
 
 

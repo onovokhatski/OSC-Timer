@@ -147,6 +147,8 @@ interface DisplayConfigLocal {
     size: DisplaySize;
     label: string;
     showStatus: boolean;
+    pageTransparent: boolean;
+    digitColor: string;
 }
 
 function formatTime(ms: number) {
@@ -168,6 +170,8 @@ function App() {
     const [valueMs, setValueMs] = useState(0);
     const [mode, setMode] = useState<TimerMode>('countup');
     const [running, setRunning] = useState(false);
+    const [countdownMinutes, setCountdownMinutes] = useState<number>(5);
+    const [countdownSeconds, setCountdownSeconds] = useState<number>(0);
 
     // локальное состояние настроек отображения
     const [displayConfig, setDisplayConfig] = useState<DisplayConfigLocal>({
@@ -177,6 +181,8 @@ function App() {
         size: 'lg',
         label: 'SHOW TIMER',
         showStatus: true,
+        pageTransparent: false,
+        digitColor: '#e5f9ff',
     });
 
     useEffect(() => {
@@ -187,8 +193,8 @@ function App() {
 
         window.oscTimerAPI.onTick((state: TimerState) => {
             setValueMs(state.valueMs);
-            setMode(state.mode);
             setRunning(state.running);
+            setMode(state.mode);
         });
     }, []);
 
@@ -204,13 +210,28 @@ function App() {
         }
     };
 
-    const handleStartCountup = () => {
-        window.oscTimerAPI?.startCountup();
+    const initialCountdownMs = (countdownMinutes * 60 + countdownSeconds) * 1000;
+
+    const handleSelectCountup = () => {
+        window.oscTimerAPI?.setPreset?.({
+            mode: 'countup',
+            durationMs: null,
+        });
     };
 
-    const handleStartCountdown = () => {
-        // пример: 5 минут
-        window.oscTimerAPI?.startCountdown(5 * 60 * 1000);
+    const handleSelectCountdown = () => {
+        window.oscTimerAPI?.setPreset?.({
+            mode: 'countdown',
+            durationMs: initialCountdownMs,
+        });
+    };
+
+    const handleStart = () => {
+        if (mode === 'countup') {
+            window.oscTimerAPI?.startCountup();
+        } else if (mode === 'countdown') {
+            window.oscTimerAPI?.startCountdown(initialCountdownMs);
+        }
     };
 
     const handleStop = () => {
@@ -289,12 +310,12 @@ function App() {
                         }}
                     >
                         <button
-                            onClick={handleStartCountup}
+                            onClick={handleSelectCountup}
                             style={{
                                 padding: '0.35rem 0.9rem',
                                 borderRadius: '999px',
-                                border: '1px solid #22c55e55',
-                                background: '#22c55e22',
+                                border: mode === 'countup' ? '1px solid #22c55e' : '1px solid #22c55e55',
+                                background: mode === 'countup' ? '#22c55e33' : '#22c55e22',
                                 color: '#bbf7d0',
                                 cursor: 'pointer',
                             }}
@@ -302,17 +323,30 @@ function App() {
                             Count Up
                         </button>
                         <button
-                            onClick={handleStartCountdown}
+                            onClick={handleSelectCountdown}
                             style={{
                                 padding: '0.35rem 0.9rem',
                                 borderRadius: '999px',
-                                border: '1px solid #38bdf855',
-                                background: '#38bdf822',
+                                border: mode === 'countdown' ? '1px solid #38bdf8' : '1px solid #38bdf855',
+                                background: mode === 'countdown' ? '#38bdf833' : '#38bdf822',
                                 color: '#bae6fd',
                                 cursor: 'pointer',
                             }}
                         >
-                            Countdown 5:00
+                            {`Countdown ${countdownMinutes}:${countdownSeconds.toString().padStart(2, '0')}`}
+                        </button>
+                        <button
+                            onClick={handleStart}
+                            style={{
+                                padding: '0.35rem 0.9rem',
+                                borderRadius: '999px',
+                                border: '1px solid #facc1555',
+                                background: '#facc1522',
+                                color: '#fef3c7',
+                                cursor: 'pointer',
+                            }}
+                        >
+                            Start
                         </button>
                         <button
                             onClick={handleStop}
@@ -340,6 +374,75 @@ function App() {
                         >
                             Reset
                         </button>
+                    </div>
+                    <div
+                        style={{
+                            marginTop: '0.75rem',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '0.5rem',
+                            fontSize: '0.85rem',
+                            color: '#9ca3af',
+                        }}
+                    >
+                        <span>Countdown start:</span>
+                        <input
+                            type="number"
+                            min={0}
+                            max={999}
+                            value={countdownMinutes}
+                            onChange={(e) => {
+                                const next = Number.isNaN(parseInt(e.target.value, 10))
+                                    ? 0
+                                    : Math.max(0, parseInt(e.target.value, 10));
+                                setCountdownMinutes(next);
+                                if (!running && mode === 'countdown') {
+                                    window.oscTimerAPI?.setPreset?.({
+                                        mode: 'countdown',
+                                        durationMs: (next * 60 + countdownSeconds) * 1000,
+                                    });
+                                }
+                            }}
+                            style={{
+                                width: '3.2rem',
+                                padding: '0.2rem 0.4rem',
+                                borderRadius: '0.4rem',
+                                border: '1px solid #1f2937',
+                                background: '#020617',
+                                color: '#e5e7eb',
+                                textAlign: 'right',
+                            }}
+                        />
+                        <span>min</span>
+                        <input
+                            type="number"
+                            min={0}
+                            max={59}
+                            value={countdownSeconds}
+                            onChange={(e) => {
+                                const next = Number.isNaN(parseInt(e.target.value, 10))
+                                    ? 0
+                                    : Math.min(59, Math.max(0, parseInt(e.target.value, 10)));
+                                setCountdownSeconds(next);
+                                if (!running && mode === 'countdown') {
+                                    window.oscTimerAPI?.setPreset?.({
+                                        mode: 'countdown',
+                                        durationMs: (countdownMinutes * 60 + next) * 1000,
+                                    });
+                                }
+                            }}
+                            style={{
+                                width: '3.2rem',
+                                padding: '0.2rem 0.4rem',
+                                borderRadius: '0.4rem',
+                                border: '1px solid #1f2937',
+                                background: '#020617',
+                                color: '#e5e7eb',
+                                textAlign: 'right',
+                            }}
+                        />
+                        <span>sec</span>
                     </div>
                 </div>
 
@@ -452,6 +555,47 @@ function App() {
                             </div>
                         </label>
 
+                        {/* Digit color */}
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                            <span style={{ color: '#9ca3af' }}>Digit color</span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                <input
+                                    type="color"
+                                    value={displayConfig.digitColor}
+                                    onChange={(e) =>
+                                        updateDisplayConfig({
+                                            digitColor: e.target.value,
+                                        })
+                                    }
+                                    style={{
+                                        width: '2rem',
+                                        height: '2rem',
+                                        padding: 0,
+                                        borderRadius: '0.5rem',
+                                        border: '1px solid #1f2937',
+                                        background: '#020617',
+                                    }}
+                                />
+                                <input
+                                    type="text"
+                                    value={displayConfig.digitColor}
+                                    onChange={(e) =>
+                                        updateDisplayConfig({
+                                            digitColor: e.target.value,
+                                        })
+                                    }
+                                    style={{
+                                        flex: 1,
+                                        padding: '0.3rem 0.5rem',
+                                        borderRadius: '0.5rem',
+                                        border: '1px solid #1f2937',
+                                        background: '#020617',
+                                        color: '#e5e7eb',
+                                    }}
+                                />
+                            </div>
+                        </label>
+
                         {/* Size */}
                         <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
                             <span style={{ color: '#9ca3af' }}>Size</span>
@@ -536,6 +680,39 @@ function App() {
                                 />
                                 <span style={{ fontSize: '0.9rem' }}>
                   {displayConfig.showStatus ? 'Visible' : 'Hidden'}
+                </span>
+                            </label>
+                        </div>
+                        {/* Page transparency toggle */}
+                        <div
+                            style={{
+                                gridColumn: '1 / -1',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                marginTop: '0.25rem',
+                            }}
+                        >
+                            <span style={{ color: '#9ca3af', fontSize: '0.9rem' }}>Transparent page background</span>
+                            <label
+                                style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '0.5rem',
+                                    cursor: 'pointer',
+                                }}
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={displayConfig.pageTransparent}
+                                    onChange={(e) =>
+                                        updateDisplayConfig({
+                                            pageTransparent: e.target.checked,
+                                        })
+                                    }
+                                />
+                                <span style={{ fontSize: '0.9rem' }}>
+                  {displayConfig.pageTransparent ? 'Transparent' : 'Solid'}
                 </span>
                             </label>
                         </div>

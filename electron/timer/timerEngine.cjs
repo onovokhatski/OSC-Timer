@@ -110,6 +110,37 @@ class TimerEngine {
             durationMs: this.durationMs,
         };
     }
+
+    setPreset(mode, durationMs) {
+        if (mode === 'countup') {
+            this.mode = 'countup';
+            this.running = false;
+            this.startTimestamp = null;
+            this.accumulatedMs = 0;
+            this.durationMs = null;
+            // externalValueMs можно не трогать
+            return;
+        }
+
+        if (mode === 'countdown') {
+            const dur = typeof durationMs === 'number' ? durationMs : 0;
+            this.mode = 'countdown';
+            this.running = false;
+            this.startTimestamp = null;
+            this.accumulatedMs = 0;
+            this.durationMs = dur;
+            return;
+        }
+
+        if (mode === 'external') {
+            this.mode = 'external';
+            this.running = false;
+            this.startTimestamp = null;
+            this.accumulatedMs = 0;
+            // externalValueMs оставляем как есть — оно будет задаваться setExternalValue
+            return;
+        }
+    }
 }
 
 module.exports = TimerEngine;

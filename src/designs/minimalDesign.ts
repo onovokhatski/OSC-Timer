@@ -38,18 +38,28 @@ export const minimalDesign: TimerDesign = (() => {
 
         applyConfig(config: DisplayConfig) {
             const root = document.documentElement;
+            const body = document.body as HTMLBodyElement;
 
-            if (config.theme === 'light') {
-                root.style.setProperty('--bg-color', '#f9fafb');
-                root.style.setProperty('--fg-color', '#020617');
-                (document.body as HTMLBodyElement).style.backgroundColor = '#f9fafb';
+
+            // Прозрачный фон страницы (оверлей-режим)
+            if (config.pageTransparent === true) {
+                root.style.setProperty('--bg-color', 'transparent');
+                root.style.setProperty('--fg-color', config.accentColor || '#f9fafb');
+                body.style.backgroundColor = 'transparent';
             } else {
-                root.style.setProperty('--bg-color', '#000000');
-                root.style.setProperty('--fg-color', '#f9fafb');
-                (document.body as HTMLBodyElement).style.backgroundColor = '#000000';
+                // Обычный режим: светлая/тёмная тема
+                if (config.theme === 'light') {
+                    root.style.setProperty('--bg-color', '#f9fafb');
+                    root.style.setProperty('--fg-color', '#020617');
+                    body.style.backgroundColor = '#f9fafb';
+                } else {
+                    root.style.setProperty('--bg-color', '#000000');
+                    root.style.setProperty('--fg-color', '#f9fafb');
+                    body.style.backgroundColor = '#000000';
+                }
             }
 
-            timeEl.style.color = config.accentColor || '#f9fafb';
+            timeEl.style.color = config.digitColor || config.accentColor || '#f9fafb';
 
             switch (config.size) {
                 case 'sm':

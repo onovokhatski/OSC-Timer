@@ -20,6 +20,8 @@ export interface DisplayConfig {
     size: DisplaySize;
     label: string;
     showStatus: boolean;
+    pageTransparent?: boolean;
+    digitColor?: string;
 }
 
 export interface DesignAPI {

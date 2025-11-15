@@ -31,4 +31,8 @@ contextBridge.exposeInMainWorld('oscTimerAPI', {
     setDisplayConfig: (partialConfig) => {
         ipcRenderer.send('display:setConfig', partialConfig);
     },
+
+    setPreset: (payload) => {
+        ipcRenderer.send('timer:setPreset', payload);
+    },
 });
