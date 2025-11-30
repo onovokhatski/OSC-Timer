@@ -1,26 +1,21 @@
 import React from "react";
 import { Button } from "../ui/Button";
+import { useTimerContext } from "../../context/AppContext.tsx";
 
-interface TimerControlsProps {
-    running: boolean;
-    onStart: () => void;
-    onStop: () => void;
-    onReset: () => void;
-}
+export const TimerControls: React.FC = () => {
+    const {
+        running,
+        start,
+        stop,
+        reset,
+    } = useTimerContext();
 
-export const TimerControls: React.FC<TimerControlsProps> = ({
-                                                                running,
-                                                                onStart,
-                                                                onStop,
-                                                                onReset,
-                                                            }) => {
     return (
         <div className="flex gap-3 mt-1">
             <Button
                 variant="primary"
-                onClick={onStart}
+                onClick={start}
                 className="flex-1"
-                // визуальный сигнал что таймер уже идет
                 style={{
                     background: running ? "rgba(34,197,94,0.35)" : undefined,
                 }}
@@ -30,7 +25,7 @@ export const TimerControls: React.FC<TimerControlsProps> = ({
 
             <Button
                 variant="danger"
-                onClick={onStop}
+                onClick={stop}
                 className="flex-1"
             >
                 Stop
@@ -38,7 +33,7 @@ export const TimerControls: React.FC<TimerControlsProps> = ({
 
             <Button
                 variant="secondary"
-                onClick={onReset}
+                onClick={reset}
                 className="flex-1"
             >
                 Reset

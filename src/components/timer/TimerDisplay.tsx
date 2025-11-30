@@ -1,29 +1,22 @@
 import React from "react";
+import { useDisplayContext, useTimerContext } from "../../context/AppContext.tsx";
+import {TimerControls} from "./TimerControls.tsx";
 
-type TimerMode = "countup" | "countdown" | "external";
-type DisplaySize = "sm" | "md" | "lg" | "xl";
+export const TimerDisplay: React.FC = () => {
+    const {
+        designId,
+        theme,
+        digitColor,
+        fontFamily,
+        size,
+    } = useDisplayContext();
 
-interface TimerDisplayProps {
-    timeString: string;
-    mode: TimerMode;
-    running: boolean;
-    designId: "classic" | "minimal" | "circular";
-    theme: "dark" | "light";
-    digitColor: string;
-    fontFamily?: string;
-    size?: DisplaySize;
-}
+    const {
+        timeString,
+        mode,
+        running,
+    } = useTimerContext();
 
-export const TimerDisplay: React.FC<TimerDisplayProps> = ({
-                                                              timeString,
-                                                              mode,
-                                                              running,
-                                                              designId,
-                                                              theme,
-                                                              digitColor,
-                                                              fontFamily = "Inter",
-                                                              size = "lg",
-                                                          }) => {
     const panelClass =
         theme === "dark"
             ? "bg-slate-900/90 border-slate-700/40 text-slate-100"
@@ -39,7 +32,7 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
                     ? "text-[4.5rem]"
                     : "text-[5.5rem]"; // xl
 
-    // Можно слегка менять трекинг для больших размеров
+    // Меняем трекинг для разных размеров
     const trackingClass =
         size === "sm"
             ? "tracking-[0.12em]"
@@ -79,16 +72,17 @@ export const TimerDisplay: React.FC<TimerDisplayProps> = ({
                     {timeString}
                 </div>
             </div>
-
             <div className="flex flex-wrap justify-between gap-2 text-sm opacity-80">
                 <div>
                     Mode: <strong className="capitalize">{mode}</strong> ·{" "}
                     {running ? "RUNNING" : "STOPPED"}
                 </div>
+
                 <div>
                     Design: <strong>{designId}</strong> · Theme:{" "}
                     <strong>{theme}</strong>
                 </div>
+                <TimerControls/>
             </div>
         </section>
     );

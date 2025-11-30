@@ -129,8 +129,8 @@ export const FontSelector: React.FC<FontSelectorProps> = ({ value, onChange }) =
 
              {/*Подпись-примечание*/}
             <div className="text-[11px] text-slate-400">
-                <p>The timer will use this font if it&apos;s </p>
-                <p>available in the system or loaded via CSS.</p>
+                <p>The timer will use this font if it&apos;s available in the system</p>
+                <p>  or loaded via CSS.</p>
                 {!isPreset && value.trim() !== "" && (
                     <span className="text-sky-400"> (custom)</span>
                 )}
