@@ -1,0 +1,19 @@
+appId: com.osc.timer
+productName: OSC Timer
+
+files:
+  - dist/**
+  - electron/**
+  - package.json
+
+directories:
+  output: release
+
+mac:
+  target:
+    - dmg
+  category: public.app-category.utilities
+
+extraMetadata:
+  main: electron/main.cjs
+

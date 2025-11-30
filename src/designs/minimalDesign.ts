@@ -1,5 +1,5 @@
 // src/designs/minimalDesign.ts
-import type { TimerDesign, DesignAPI, DisplayConfig, TimerState } from './types';
+import type { TimerDesign, DesignAPI, DisplayConfig, TimerState } from "./types";
 
 function formatTime(ms: number): string {
     const totalSeconds = Math.floor(ms / 1000);
@@ -7,79 +7,100 @@ function formatTime(ms: number): string {
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
 
-    const pad = (n: number) => n.toString().padStart(2, '0');
+    const pad = (n: number) => n.toString().padStart(2, "0");
 
-    if (hours > 0) {
-        return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
-    }
-    return `${pad(minutes)}:${pad(seconds)}`;
+    return hours > 0
+        ? `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
+        : `${pad(minutes)}:${pad(seconds)}`;
 }
 
 export const minimalDesign: TimerDesign = (() => {
     let timeEl: HTMLDivElement;
+    let rootEl: HTMLDivElement;
+
+    // --- helpers to avoid duplicated fragments ---
+    const setPageBackground = (bg: string, fg: string, transparent: boolean) => {
+        const html = document.documentElement;
+        const body = document.body;
+
+        html.style.setProperty("--bg-color", transparent ? "transparent" : bg);
+        html.style.setProperty("--fg-color", fg);
+
+        body.style.backgroundColor = transparent ? "transparent" : bg;
+        if (rootEl) rootEl.style.backgroundColor = transparent ? "transparent" : bg;
+    };
+
+    const resolveDigitColor = (config: DisplayConfig) =>
+        config.digitColor ??
+        (config.theme === "light" ? "#020617" : "#f9fafb");
+
+    const resolveFontFamily = (config: DisplayConfig) =>
+        config.fontFamily ?? "system-ui, sans-serif";
+
+    const resolveFontSize = (size?: DisplayConfig["size"]) => {
+        const sizeMap = {
+            sm: "3.5rem",
+            md: "5rem",
+            lg: "7rem",
+            xl: "9rem",
+        } as const;
+
+        return sizeMap[size ?? "lg"];
+    };
 
     const design: TimerDesign = {
-        id: 'minimal',
+        id: "minimal",
 
         init(api: DesignAPI) {
-            api.root.innerHTML = '';
+            api.root.innerHTML = "";
 
-            timeEl = document.createElement('div');
-            timeEl.style.fontVariantNumeric = 'tabular-nums';
-            timeEl.style.fontWeight = '700';
-            timeEl.style.letterSpacing = '0.08em';
-            timeEl.style.fontSize = '7rem';
-            timeEl.style.textAlign = 'center';
-            timeEl.style.color = '#f9fafb';
-            timeEl.textContent = '00:00';
+            rootEl = api.root as HTMLDivElement;
+            rootEl.style.display = "flex";
+            rootEl.style.alignItems = "center";
+            rootEl.style.justifyContent = "center";
+            rootEl.style.width = "100%";
+            rootEl.style.height = "100%";
+            rootEl.style.backgroundColor = "var(--bg-color, #000000)";
 
-            api.root.appendChild(timeEl);
+            timeEl = document.createElement("div");
+            timeEl.style.fontVariantNumeric = "tabular-nums";
+            timeEl.style.fontWeight = "700";
+            timeEl.style.letterSpacing = "0.08em";
+            timeEl.style.fontSize = "7rem";
+            timeEl.style.textAlign = "center";
+            timeEl.style.color = "#f9fafb";
+            timeEl.textContent = "00:00";
+
+            rootEl.appendChild(timeEl);
         },
 
         applyConfig(config: DisplayConfig) {
-            const root = document.documentElement;
-            const body = document.body as HTMLBodyElement;
-
-
-            // Прозрачный фон страницы (оверлей-режим)
-            if (config.pageTransparent === true) {
-                root.style.setProperty('--bg-color', 'transparent');
-                root.style.setProperty('--fg-color', config.accentColor || '#f9fafb');
-                body.style.backgroundColor = 'transparent';
+            if (config.pageTransparent) {
+                // overlay mode
+                setPageBackground(
+                    "#000000",
+                    config.theme === "light" ? "#020617" : "#f9fafb",
+                    true
+                );
             } else {
-                // Обычный режим: светлая/тёмная тема
-                if (config.theme === 'light') {
-                    root.style.setProperty('--bg-color', '#f9fafb');
-                    root.style.setProperty('--fg-color', '#020617');
-                    body.style.backgroundColor = '#f9fafb';
-                } else {
-                    root.style.setProperty('--bg-color', '#000000');
-                    root.style.setProperty('--fg-color', '#f9fafb');
-                    body.style.backgroundColor = '#000000';
-                }
+                // normal mode
+                const bg = config.theme === "light" ? "#f9fafb" : "#000000";
+                const fg = config.theme === "light" ? "#020617" : "#f9fafb";
+                setPageBackground(bg, fg, false);
             }
 
-            timeEl.style.color = config.digitColor || config.accentColor || '#f9fafb';
+            // digits
+            timeEl.style.color = resolveDigitColor(config);
 
-            switch (config.size) {
-                case 'sm':
-                    timeEl.style.fontSize = '3.5rem';
-                    break;
-                case 'md':
-                    timeEl.style.fontSize = '5rem';
-                    break;
-                case 'lg':
-                    timeEl.style.fontSize = '7rem';
-                    break;
-                case 'xl':
-                    timeEl.style.fontSize = '9rem';
-                    break;
-            }
+            // font
+            timeEl.style.fontFamily = resolveFontFamily(config);
+
+            // size
+            timeEl.style.fontSize = resolveFontSize(config.size);
         },
 
         updateState(state: TimerState) {
-            if (!timeEl) return;
-            timeEl.textContent = formatTime(state.valueMs);
+            if (timeEl) timeEl.textContent = formatTime(state.valueMs);
         },
     };
 

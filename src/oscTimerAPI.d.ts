@@ -11,7 +11,7 @@ declare global {
         durationMs: number | null;
     }
 
-    type DisplayDesignId = 'classic' | 'minimal' | string;
+    type DisplayDesignId = 'classic' | 'minimal' | 'circular' | string;
     type DisplayTheme = 'dark' | 'light';
     type DisplaySize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -38,6 +38,43 @@ declare global {
             mode: 'countup' | 'countdown' | 'external';
             durationMs: number | null;
         }): void;
+        setOscConfig(payload: {
+            localAddress?: string;
+            localPort?: number;
+            remoteAddress?: string;
+            remotePort?: number;
+        }): void;
+
+        onOscConfig(cb: (cfg: {
+            localAddress: string;
+            localPort: number;
+            remoteAddress: string;
+            remotePort: number;
+        }) => void): void;
+
+        onOscLog(cb: (log: Array<{
+            ts: number;
+            from: string;
+            address: string;
+            args: any[];
+        }>) => void): void;
+
+        clearOscLog(): void;
+
+        setHttpConfig: (config: { enabled: boolean; port: number }) => void;
+        onHttpConfig: (cb: (config: { enabled: boolean; port: number }) => void) => void;
+    }
+
+    interface DisplayConfigPartial {
+        designId?: DisplayDesignId;
+        theme?: DisplayTheme;
+        accentColor?: string;
+        size?: DisplaySize;
+        label?: string;
+        showStatus?: boolean;
+        pageTransparent?: boolean;
+        digitColor?: string;
+        fontFamily?: string;
     }
 
     interface Window {

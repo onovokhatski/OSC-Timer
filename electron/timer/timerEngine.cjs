@@ -2,145 +2,212 @@
 
 class TimerEngine {
     constructor() {
-        // countup | countdown | external
-        this.mode = 'countup';
+        // 'countup' | 'countdown' | 'external'
+        this.mode = "countup";
         this.running = false;
 
-        // когда последний раз нажали "старт"
+        // timing internals
         this.startTimestamp = null;
-        // сколько уже "накапало" до текущего запуска
         this.accumulatedMs = 0;
 
-        // для обратного отсчёта
-        this.durationMs = null;
+        // countdown preset (start value)
+        this.presetMs = 0;
+        this.durationMs = null; // for UI compatibility
 
-        // для внешнего источника
+        // external
         this.externalValueMs = 0;
+
+        // debug logging switch
+        this.DEBUG = false;
     }
 
+    // -------- logging --------
+    log(...args) {
+        if (!this.DEBUG) return;
+        console.log("[TimerEngine]", ...args);
+    }
+
+    // -------- time helpers --------
     getNow() {
         return Date.now();
     }
 
-    // Текущее значение таймера в миллисекундах
+    sanitizeMs(ms) {
+        const n = Number(ms);
+        if (!Number.isFinite(n) || n < 0) return 0;
+        return n;
+    }
+
+    sanitizePreset(ms) {
+        return this.sanitizeMs(ms);
+    }
+
+    // -------- core value calculation --------
     getCurrentValueMs() {
-        if (this.mode === 'external') {
+        if (this.mode === "external") {
             return this.externalValueMs;
         }
 
-        // если таймер не бежит — просто возвращаем накопленное
+        // paused / stopped => return stored value
         if (!this.running || this.startTimestamp === null) {
-            if (this.mode === 'countup') {
+            if (this.mode === "countup") {
                 return this.accumulatedMs;
             }
-            if (this.mode === 'countdown' && this.durationMs != null) {
-                return Math.max(this.durationMs - this.accumulatedMs, 0);
+            if (this.mode === "countdown") {
+                return Math.max(this.presetMs - this.accumulatedMs, 0);
             }
             return 0;
         }
 
-        // если бежит — считаем от момента старта
+        // running => add delta since last start
         const now = this.getNow();
         const delta = now - this.startTimestamp;
         const total = this.accumulatedMs + delta;
 
-        if (this.mode === 'countup') {
+        if (this.mode === "countup") {
             return total;
         }
 
-        if (this.mode === 'countdown' && this.durationMs != null) {
-            return Math.max(this.durationMs - total, 0);
+        if (this.mode === "countdown") {
+            return Math.max(this.presetMs - total, 0);
         }
 
         return 0;
     }
 
-    // -------- РЕЖИМЫ И КОМАНДЫ --------
+    // -------- commands --------
 
+    // start does NOT change preset; only starts ticking
     startCountup() {
-        this.mode = 'countup';
+        this.setMode("countup");
+        this.log("startCountup", { running: this.running, accumulatedMs: this.accumulatedMs });
+
         if (!this.running) {
             this.startTimestamp = this.getNow();
             this.running = true;
         }
+
+        this.log("state after startCountup", this.getState());
     }
 
     startCountdown(durationMs) {
-        this.mode = 'countdown';
-        this.durationMs = durationMs;
-        this.accumulatedMs = 0;
-        this.startTimestamp = this.getNow();
-        this.running = true;
+        // If switching into countdown, treat durationMs as preset
+        if (this.mode !== "countdown") {
+            this.setPreset("countdown", durationMs);
+        } else {
+            // Already countdown: do NOT reset pause; preset changes only via setPreset()
+            this.setMode("countdown");
+        }
+
+        this.log("startCountdown", { running: this.running, presetMs: this.presetMs, accumulatedMs: this.accumulatedMs });
+
+        if (!this.running) {
+            this.startTimestamp = this.getNow();
+            this.running = true;
+        }
+
+        this.log("state after startCountdown", this.getState());
     }
 
+    // STOP = PAUSE for countup & countdown
     stop() {
+        this.log("stop (pause)", { running: this.running });
+
         if (this.running && this.startTimestamp !== null) {
             const now = this.getNow();
             this.accumulatedMs += now - this.startTimestamp;
         }
+
         this.running = false;
         this.startTimestamp = null;
+
+        this.log("state after stop", this.getState());
     }
 
+    // RESET = back to initial value of current mode
     reset() {
+        this.log("reset", { mode: this.mode });
+
         this.running = false;
         this.startTimestamp = null;
         this.accumulatedMs = 0;
-        // durationMs для countdown оставляем, чтобы можно было просто стартануть заново
+        // presetMs (for countdown) is preserved
+
+        this.log("state after reset", this.getState());
     }
 
+    // external mode gets value only from outside
     setExternalValue(ms) {
-        this.mode = 'external';
+        const safe = this.sanitizeMs(ms);
+
+        this.mode = "external";
         this.running = false;
         this.startTimestamp = null;
         this.accumulatedMs = 0;
-        this.externalValueMs = ms;
+        this.externalValueMs = safe;
+
+        this.log("setExternalValue", { externalValueMs: safe });
+        this.log("state after setExternalValue", this.getState());
     }
 
+    // used by start* and by IPC/OSC if needed
     setMode(mode) {
-        this.mode = mode;
+        if (mode === "countup") {
+            if (this.mode !== "countup") this.setPreset("countup", null);
+            return;
+        }
+        if (mode === "countdown") {
+            if (this.mode !== "countdown") this.setPreset("countdown", this.presetMs);
+            return;
+        }
+        if (mode === "external") {
+            if (this.mode !== "external") this.setPreset("external", null);
+        }
     }
 
-    // Полный снимок состояния (будем слать в UI и наружу)
+    // snapshot for UI / OSC broadcast
     getState() {
         return {
             mode: this.mode,
             running: this.running,
             valueMs: this.getCurrentValueMs(),
-            durationMs: this.durationMs,
+            durationMs: this.mode === "countdown" ? this.presetMs : null,
         };
     }
 
+    // preset switch (single source for mode changes)
     setPreset(mode, durationMs) {
-        if (mode === 'countup') {
-            this.mode = 'countup';
-            this.running = false;
-            this.startTimestamp = null;
-            this.accumulatedMs = 0;
+        this.running = false;
+        this.startTimestamp = null;
+        this.accumulatedMs = 0;
+
+        this.log("setPreset", { mode, durationMs });
+
+        if (mode === "countup") {
+            this.mode = "countup";
+            this.presetMs = 0;
             this.durationMs = null;
-            // externalValueMs можно не трогать
+            this.log("state after setPreset(countup)", this.getState());
             return;
         }
 
-        if (mode === 'countdown') {
-            const dur = typeof durationMs === 'number' ? durationMs : 0;
-            this.mode = 'countdown';
-            this.running = false;
-            this.startTimestamp = null;
-            this.accumulatedMs = 0;
+        if (mode === "countdown") {
+            const dur = this.sanitizePreset(durationMs);
+            this.mode = "countdown";
+            this.presetMs = dur;
             this.durationMs = dur;
+            this.log("state after setPreset(countdown)", this.getState());
             return;
         }
 
-        if (mode === 'external') {
-            this.mode = 'external';
-            this.running = false;
-            this.startTimestamp = null;
-            this.accumulatedMs = 0;
-            // externalValueMs оставляем как есть — оно будет задаваться setExternalValue
-            return;
+        if (mode === "external") {
+            this.mode = "external";
+            this.durationMs = null;
+            this.log("state after setPreset(external)", this.getState());
+            // externalValueMs is preserved
         }
     }
 }
 
 module.exports = TimerEngine;
+

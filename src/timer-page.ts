@@ -38,23 +38,61 @@ console.log('Connecting to WebSocket:', wsUrl);
 
 const ws = new WebSocket(wsUrl);
 
-ws.addEventListener('message', (event) => {
+// ws.addEventListener('message', (event) => {
+//     try {
+//         const payload = JSON.parse(event.data as string) as {
+//             type: 'tick';
+//             state: TimerState;
+//             config: DisplayConfig;
+//         };
+//
+//         const { state, config } = payload;
+//
+//         ensureDesign(config.designId, config);
+//
+//         if (activeDesign) {
+//             activeDesign.applyConfig(config);
+//             activeDesign.updateState(state);
+//         }
+//     } catch (e) {
+//         console.error('Invalid message from WebSocket:', e);
+//     }
+// });
+
+ws.addEventListener("message", (event) => {
     try {
-        const payload = JSON.parse(event.data as string) as {
-            type: 'tick';
-            state: TimerState;
-            config: DisplayConfig;
-        };
+        const payload = JSON.parse(event.data);
 
-        const { state, config } = payload;
+        // Принимаем только тип "tick"
+        if (!payload || payload.type !== "tick") {
+            // Игнорируем всё, что не tick
+            return;
+        }
 
+        // Проверяем наличие state
+        if (!payload.state || typeof payload.state.valueMs !== "number") {
+            console.warn("WS message missing valid state:", payload);
+            return;
+        }
+
+        // Проверяем наличие config
+        if (!payload.config || !payload.config.designId) {
+            console.warn("WS message missing valid config:", payload);
+            return;
+        }
+
+        const state = payload.state as TimerState;
+        const config = payload.config as DisplayConfig;
+
+        // Выбор дизайна
         ensureDesign(config.designId, config);
 
         if (activeDesign) {
             activeDesign.applyConfig(config);
             activeDesign.updateState(state);
         }
+
     } catch (e) {
-        console.error('Invalid message from WebSocket:', e);
+        console.error("Invalid message from WebSocket:", e);
     }
 });

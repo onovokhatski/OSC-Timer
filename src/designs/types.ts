@@ -22,6 +22,7 @@ export interface DisplayConfig {
     showStatus: boolean;
     pageTransparent?: boolean;
     digitColor?: string;
+    fontFamily?: string;
 }
 
 export interface DesignAPI {
