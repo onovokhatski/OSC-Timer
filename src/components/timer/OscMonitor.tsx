@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import { Button } from "../ui/Button";
 
 type OscLogEntry = {
     ts: number;
     from: string;
     address: string;
-    args: any[];
+    args: unknown[];
 };
 
 export function OscMonitor() {
@@ -22,12 +23,14 @@ export function OscMonitor() {
                 <div className="text-sm uppercase tracking-widest text-slate-300">
                     OSC Monitor
                 </div>
-                <button
+                <Button
+                    variant="ghost"
+                    size="sm"
                     onClick={() => window.oscTimerAPI.clearOscLog()}
-                    className="text-xs rounded bg-slate-700 px-2 py-1 text-slate-200 hover:bg-slate-600"
+                    className={"bg-slate-700/80 hover:bg-slate-500/80"}
                 >
                     Clear
-                </button>
+                </Button>
             </div>
 
             <div className="max-h-60 overflow-auto space-y-2 text-sm">

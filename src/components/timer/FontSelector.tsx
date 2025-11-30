@@ -85,12 +85,12 @@ export const FontSelector: React.FC<FontSelectorProps> = ({ value, onChange }) =
 
     return (
         <div className="rounded-xl border p-4 bg-slate-900/40 border-slate-700/40 flex flex-col gap-4">
-            <div className="text-xs uppercase tracking-widest text-slate-400">
-                Font Family
-            </div>
+            {/*<div className="text-xs uppercase tracking-widest text-slate-400">*/}
+            {/*    Font Family*/}
+            {/*</div>*/}
 
             {/* Preset fonts как чипы */}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 max-w-xs">
                 {PRESET_FONTS.map((font) => {
                     const active = value === font;
                     return (
@@ -101,7 +101,7 @@ export const FontSelector: React.FC<FontSelectorProps> = ({ value, onChange }) =
                             size="sm"
                             onClick={() => onChange(font)}
                             className={clsx(
-                                "px-2 py-1 text-xs font-medium border border-transparent",
+                                "px-2 py-1 text-xs font-medium border ",
                                 "transition-colors",
                                 active
                                     ? "border-green-400"
@@ -117,6 +117,7 @@ export const FontSelector: React.FC<FontSelectorProps> = ({ value, onChange }) =
 
             {/* Custom font name */}
             <Input
+                charWidth={20}
                 label="Custom font family"
                 placeholder="e.g. Eurostile, Gotham, Oswald..."
                 value={value}
@@ -126,10 +127,10 @@ export const FontSelector: React.FC<FontSelectorProps> = ({ value, onChange }) =
                 inputClassName="text-sm"
             />
 
-            {/* Подпись-примечание */}
-            <div className="text-[11px] text-slate-400 leading-snug">
-                The timer will use this font if it&apos;s available in the system
-                or loaded via CSS.
+             {/*Подпись-примечание*/}
+            <div className="text-[11px] text-slate-400">
+                <p>The timer will use this font if it&apos;s </p>
+                <p>available in the system or loaded via CSS.</p>
                 {!isPreset && value.trim() !== "" && (
                     <span className="text-sky-400"> (custom)</span>
                 )}
