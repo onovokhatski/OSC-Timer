@@ -12,6 +12,27 @@ const { createOSCServer } = require(path.join(__dirname, "osc.cjs"));
 
 const isDev = process.env.NODE_ENV === "development";
 
+// ---------------------------
+// Small helpers/constants
+// ---------------------------
+const TICK_MS = 100;
+
+function isValidPort(n) {
+    return typeof n === "number" && Number.isInteger(n) && n > 0 && n < 65536;
+}
+
+function sendToAllWindows(channel, payload) {
+    BrowserWindow.getAllWindows().forEach((win) => {
+        try {
+            if (!win.isDestroyed()) {
+                win.webContents.send(channel, payload);
+            }
+        } catch (e) {
+            console.warn(`[IPC] Failed to send '${channel}' to window:`, e);
+        }
+    });
+}
+
 let mainWindow = null;
 let timerEngine = null;
 let tickInterval = null;
@@ -23,8 +44,8 @@ let httpServer = null;
 // HTTP server config (for external timer-page)
 // ---------------------------
 let httpConfig = {
-    enabled: true,
-    port: 4173,
+    enabled: false,
+    port: 7010,
 };
 
 // ---------------------------
@@ -86,6 +107,8 @@ function createWindow() {
     mainWindow = new BrowserWindow({
         width: 1200,
         height: 1200,
+        icon: path.join(__dirname, "assets", "icon.png"),
+
         webPreferences: {
             preload: path.join(__dirname, "preload.cjs"),
             contextIsolation: true,
@@ -152,6 +175,10 @@ function startHttpServer() {
 
     httpServer.on("error", (err) => {
         console.error("[HTTP] server error:", err);
+        sendToAllWindows("http:error", {
+            code: err?.code || "UNKNOWN",
+            message: err?.message || String(err),
+        });
     });
 }
 
@@ -188,9 +215,7 @@ function broadcastState() {
     const state = timerEngine.getState();
 
     // 1) Electron renderer windows
-    BrowserWindow.getAllWindows().forEach((win) => {
-        win.webContents.send("timer:tick", state);
-    });
+    sendToAllWindows("timer:tick", state);
 
     // 2) External WS clients (timer-page / browser)
     if (wsServer) {
@@ -218,6 +243,24 @@ function broadcastState() {
 }
 
 // ---------------------------
+// Send initial WS state to new client
+// ---------------------------
+function sendInitialWSStateToClient(socket) {
+    if (!timerEngine) return;
+    const state = timerEngine.getState();
+    const payload = {
+        type: "tick",
+        state,
+        config: displayConfig,
+    };
+    try {
+        socket.send(JSON.stringify(payload));
+    } catch (e) {
+        console.warn("[WS] Failed to send initial state:", e);
+    }
+}
+
+// ---------------------------
 // Ticking loop
 // ---------------------------
 function startTicking() {
@@ -240,7 +283,7 @@ function startTicking() {
         }
 
         broadcastState();
-    }, 100);
+    }, TICK_MS);
 }
 
 function stopTicking() {
@@ -306,15 +349,19 @@ function initIPC() {
         broadcastState();
     });
 
+    ipcMain.on("timer:setCountdownDuration", (_event, durationMs) => {
+        if (!timerEngine) return;
+        timerEngine.setCountdownDuration(durationMs);
+        broadcastState();
+    });
+
     // --- Display config ---
     ipcMain.on("display:setConfig", (_event, partialConfig) => {
         if (!partialConfig || typeof partialConfig !== "object") return;
 
         displayConfig = { ...displayConfig, ...partialConfig };
 
-        BrowserWindow.getAllWindows().forEach((win) => {
-            win.webContents.send("display:config", displayConfig);
-        });
+        sendToAllWindows("display:config", displayConfig);
 
         if (wsServer) {
             wsServer.broadcast({
@@ -322,6 +369,7 @@ function initIPC() {
                 config: displayConfig,
             });
         }
+        broadcastState();
     });
 
     // --- OSC config from UI ---
@@ -331,17 +379,13 @@ function initIPC() {
         oscConfig = { ...oscConfig, ...partial };
         startOSCServer();
 
-        BrowserWindow.getAllWindows().forEach((win) => {
-            win.webContents.send("osc:config", oscConfig);
-        });
+        sendToAllWindows("osc:config", oscConfig);
     });
 
     // --- OSC monitor clear ---
     ipcMain.on("osc:clearLog", () => {
         oscLog = [];
-        BrowserWindow.getAllWindows().forEach((win) => {
-            win.webContents.send("osc:log", oscLog);
-        });
+        sendToAllWindows("osc:log", oscLog);
     });
 
     // --- HTTP server config from UI ---
@@ -354,7 +398,7 @@ function initIPC() {
             httpConfig.enabled = enabled;
         }
 
-        if (typeof port === "number" && port > 0 && port < 65536) {
+        if (isValidPort(port)) {
             httpConfig.port = port;
         }
 
@@ -367,9 +411,7 @@ function initIPC() {
             }
         }
 
-        BrowserWindow.getAllWindows().forEach((win) => {
-            win.webContents.send("http:config", httpConfig);
-        });
+        sendToAllWindows("http:config", httpConfig);
     });
 }
 
@@ -394,12 +436,10 @@ function handleOSC(msg, info) {
         args,
     };
 
+    // Maintain a capped log and notify renderers
     oscLog.unshift(entry);
-    if (oscLog.length > OSC_LOG_LIMIT) oscLog.pop();
-
-    BrowserWindow.getAllWindows().forEach((win) => {
-        win.webContents.send("osc:log", oscLog);
-    });
+    if (oscLog.length > OSC_LOG_LIMIT) oscLog.length = OSC_LOG_LIMIT;
+    sendToAllWindows("osc:log", oscLog);
 
     // ----- command routing -----
     const addr = msg.address;
@@ -496,6 +536,13 @@ function startApp() {
     timerEngine = new TimerEngine();
     wsServer = createTimerWSServer(12345);
 
+    // Attach initial WS state sending to new clients
+    if (wsServer?.wss) {
+        wsServer.wss.on("connection", (socket) => {
+            sendInitialWSStateToClient(socket);
+        });
+    }
+
     initIPC();
     initOSC();
 
@@ -512,6 +559,25 @@ function startApp() {
     BrowserWindow.getAllWindows().forEach((win) => sendInitialToWindow(win));
 }
 
+function shutdown() {
+    try { stopTicking(); } catch (_) {}
+    try { stopHttpServer(); } catch (_) {}
+    try {
+        if (wsServer?.wss) {
+            wsServer.wss.close();
+        }
+    } catch (e) {
+        console.warn("[WS] error while closing server:", e);
+    }
+    try {
+        if (oscServer?.udpPort) {
+            oscServer.udpPort.close();
+        }
+    } catch (e) {
+        console.warn("[OSC] error while closing udpPort:", e);
+    }
+}
+
 app.whenReady().then(() => {
     startApp();
 
@@ -521,7 +587,10 @@ app.whenReady().then(() => {
 });
 
 app.on("window-all-closed", () => {
-    stopTicking();
-    stopHttpServer();
+    shutdown();
     if (process.platform !== "darwin") app.quit();
+});
+
+app.on("before-quit", () => {
+    shutdown();
 });

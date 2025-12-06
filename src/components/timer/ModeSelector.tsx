@@ -1,22 +1,20 @@
 import React from "react";
-import {Button} from "../ui/Button.tsx";
+import { Button } from "../ui/Button";
+import { useTimerContext } from "../../context/AppContext";
 
 export type TimerMode = "countup" | "countdown" | "external";
 
-interface ModeSelectorProps {
-    mode: TimerMode;
-    onChange: (m: TimerMode) => void;
-}
+const modes: { id: TimerMode; label: string; color: string }[] = [
+    { id: "countup", label: "Count up", color: "emerald" },
+    { id: "countdown", label: "Countdown", color: "sky" },
+    { id: "external", label: "External", color: "fuchsia" },
+];
 
-export const ModeSelector: React.FC<ModeSelectorProps> = ({ mode, onChange }) => {
+export const ModeSelector: React.FC = () => {
+    const { mode, changeMode } = useTimerContext();
+
     const base =
         "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-medium cursor-pointer transition";
-
-    const modes: { id: TimerMode; label: string; color: string }[] = [
-        { id: "countup", label: "Count up", color: "emerald" },
-        { id: "countdown", label: "Countdown", color: "sky" },
-        { id: "external", label: "External", color: "fuchsia" },
-    ];
 
     return (
         <div className="rounded-xl border p-4 bg-slate-900/40 border-slate-700/40 flex flex-col gap-3">
@@ -44,10 +42,10 @@ export const ModeSelector: React.FC<ModeSelectorProps> = ({ mode, onChange }) =>
 
                     return (
                         <Button
-                            variant={"text"}
-                            size={"sm"}
+                            variant="text"
+                            size="sm"
                             key={item.id}
-                            onClick={() => onChange(item.id)}
+                            onClick={() => changeMode(item.id)}
                             className={base + " " + (isActive ? colorActive : colorIdle)}
                         >
                             {item.label}

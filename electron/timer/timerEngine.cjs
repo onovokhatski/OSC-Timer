@@ -207,6 +207,18 @@ class TimerEngine {
             // externalValueMs is preserved
         }
     }
+
+    // change countdown duration without stopping the timer
+    setCountdownDuration(durationMs) {
+        if (this.mode !== "countdown") return;
+
+        const dur = this.sanitizePreset(durationMs);
+        this.presetMs = dur;
+        this.durationMs = dur;
+
+        this.log("setCountdownDuration", { durationMs: dur, running: this.running });
+        this.log("state after setCountdownDuration", this.getState());
+    }
 }
 
 module.exports = TimerEngine;

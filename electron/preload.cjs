@@ -39,6 +39,10 @@ contextBridge.exposeInMainWorld("oscTimerAPI", {
         ipcRenderer.send("timer:setPreset", payload);
     },
 
+    setCountdownDuration: (durationMs) => {
+        ipcRenderer.send("timer:setCountdownDuration", durationMs);
+    },
+
     // -------------------------
     // Display config
     // -------------------------

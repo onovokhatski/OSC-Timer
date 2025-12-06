@@ -1,79 +1,62 @@
-import { useEffect, useState } from "react";
-import { Toggle } from "../ui/Toggle";
+import React from "react";
+import { useHttpConfig } from "../../hooks/useHttpConfig";
 import { Input } from "../ui/Input";
+import { Toggle } from "../ui/Toggle";
 import { Button } from "../ui/Button";
 
-interface HttpCfg {
-    enabled: boolean;
-    port: number;
-}
+export const ServerSettings: React.FC = () => {
+    const { enabled, port, setEnabled, setPort, apply } = useHttpConfig();
 
-export function ServerSettings() {
-    const [enabled, setEnabled] = useState<boolean>(false);
-    const [port, setPort] = useState<number>(4173);
+    const supported = !!window.oscTimerAPI?.setHttpConfig;
 
-    // Подписка на обновления из preload → main
-    useEffect(() => {
-        if (!window.oscTimerAPI?.onHttpConfig) return;
-
-        window.oscTimerAPI.onHttpConfig((cfg: HttpCfg) => {
-            if (cfg.enabled !== undefined) setEnabled(cfg.enabled);
-            if (cfg.port !== undefined) setPort(cfg.port);
-        });
-    }, []);
-
-    const applyChanges = () => {
-        window.oscTimerAPI?.setHttpConfig({
-            enabled,
-            port: Number(port),
-        });
-    };
+    if (!supported) {
+        return (
+            <div className="text-xs text-slate-500">
+                HTTP server control is not available in this build.
+            </div>
+        );
+    }
 
     return (
-        <div className="p-4 rounded-xl border border-slate-700 bg-slate-900/40 flex flex-col gap-4">
-            <h2 className="text-lg font-semibold text-slate-200">
-                HTTP Server
-            </h2>
-
-            <div className="flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
-                    Enable Server
-                </span>
-                <Toggle checked={enabled} onChange={setEnabled} />
+        <div className="rounded-xl border border-slate-700/50 bg-slate-900/40 p-4 flex flex-col gap-3">
+            <div className="text-xs uppercase tracking-[0.2em] text-slate-400">
+                HTTP server
             </div>
 
-            <div className="flex flex-col gap-1">
-                <label className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
-                    Port
-                </label>
-                <Input
-                    type="number"
-                    value={port}
-                    min={1}
-                    max={65535}
-                    onChange={(e) => setPort(Number(e.target.value))}
-                    charWidth={10}
+            <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
+                    Enable HTTP server
+                </span>
+                <Toggle
+                    checked={enabled}
+                    onChange={(value) => setEnabled(value)}
                 />
             </div>
 
-            <Button
-                variant="secondary"
-                size="md"
-                onClick={applyChanges}
-            >
-                Apply
-            </Button>
+            <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
+                    Port
+                </span>
+                <Input
+                    type="number"
+                    charWidth={10}
+                    value={port.toString()}
+                    onChange={(e) =>
+                        setPort(Number(e.target.value) || 0)
+                    }
+                    disabled={!enabled}
+                />
+            </div>
 
-            {enabled && (
-                <div className="mt-2 text-slate-400 text-sm leading-relaxed">
-                    Timer page will be available at:{" "}
-                    <span className="flex flex-wrap text-cyan-300 font-mono">
-                        http://YOUR-IP:{port}/timer
-                    </span>
-                    <br />
-                    (replace YOUR-IP with your real network address)
-                </div>
-            )}
+            <div className="flex justify-end pt-2">
+                <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={apply}
+                >
+                    Apply
+                </Button>
+            </div>
         </div>
     );
-}
+};

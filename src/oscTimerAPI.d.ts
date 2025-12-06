@@ -1,6 +1,8 @@
 // src/oscTimerAPI.d.ts
 export {};
 
+declare const __DEV__: boolean;
+
 declare global {
     type TimerMode = 'countup' | 'countdown' | 'external';
 
@@ -38,6 +40,8 @@ declare global {
             mode: 'countup' | 'countdown' | 'external';
             durationMs: number | null;
         }): void;
+
+        setCountdownDuration: (durationMs: number) => void;
         setOscConfig(payload: {
             localAddress?: string;
             localPort?: number;

@@ -1,6 +1,4 @@
-// electron/osc.cjs
 const osc = require("osc");
-
 /**
  * Create an OSC UDP server.
  *

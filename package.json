@@ -2,6 +2,7 @@
   "name": "osc-timer",
   "private": true,
   "version": "0.0.0",
+  "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
     "dev": "concurrently \"npm run dev:renderer\" \"npm run dev:electron\"",
@@ -41,5 +42,19 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.3",
     "vite": "^7.2.2"
+  },
+  "build": {
+    "appId": "com.osc.timer",
+    "productName": "OSC Timer",
+    "icon": "electron/assets/icon",
+    "files": [
+      "dist/**",
+      "electron/main.cjs",
+      "electron/preload.cjs",
+      "electron/timer/**",
+      "electron/wsServer.cjs",
+      "electron/osc.cjs",
+      "package.json"
+    ]
   }
 }

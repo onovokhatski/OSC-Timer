@@ -1,6 +1,7 @@
 import React from "react";
 import { useDisplayContext, useTimerContext } from "../../context/AppContext.tsx";
 import {TimerControls} from "./TimerControls.tsx";
+import {TimerServerPreview} from "./TimerServerPreview.tsx";
 
 export const TimerDisplay: React.FC = () => {
     const {
@@ -46,10 +47,11 @@ export const TimerDisplay: React.FC = () => {
         <section
             className={[
                 "rounded-2xl border p-6 shadow-2xl shadow-black/40",
-                "flex flex-col justify-between h-full min-h-[320px]",
+                "flex flex-col min-h-[620px] gap-6",
                 panelClass,
             ].join(" ")}
         >
+            <div className="flex flex-col">
             <div>
                 <div className="text-xs tracking-[0.12em] uppercase opacity-60 mb-1">
                     OSC Timer
@@ -59,7 +61,7 @@ export const TimerDisplay: React.FC = () => {
                 </h1>
             </div>
 
-            <div className="my-6 flex justify-center">
+            <div className="my-10 flex justify-center">
                 <div
                     className={[
                         "font-extrabold text-center",
@@ -82,8 +84,11 @@ export const TimerDisplay: React.FC = () => {
                     Design: <strong>{designId}</strong> · Theme:{" "}
                     <strong>{theme}</strong>
                 </div>
-                <TimerControls/>
+
             </div>
+            </div>
+            <TimerControls/>
+            <TimerServerPreview/>
         </section>
     );
 };

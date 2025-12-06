@@ -1,4 +1,3 @@
-// electron/wsServer.cjs
 const WebSocket = require('ws');
 
 function createTimerWSServer(port = 12345) {

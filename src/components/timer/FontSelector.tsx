@@ -61,11 +61,7 @@ import React from "react";
 import clsx from "clsx";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
-
-interface FontSelectorProps {
-    value: string;
-    onChange: (font: string) => void;
-}
+import { useDisplayContext } from "../../context/AppContext";
 
 const PRESET_FONTS = [
     "Inter",
@@ -77,31 +73,28 @@ const PRESET_FONTS = [
     "Impact",
     "Symbol",
     "Eurostar",
-    "gunplay"
+    "gunplay",
 ];
 
-export const FontSelector: React.FC<FontSelectorProps> = ({ value, onChange }) => {
-    const isPreset = PRESET_FONTS.includes(value);
+export const FontSelector: React.FC = () => {
+    const { fontFamily, setFontFamily } = useDisplayContext();
+
+    const isPreset = PRESET_FONTS.includes(fontFamily);
 
     return (
         <div className="rounded-xl border p-4 bg-slate-900/40 border-slate-700/40 flex flex-col gap-4">
-            {/*<div className="text-xs uppercase tracking-widest text-slate-400">*/}
-            {/*    Font Family*/}
-            {/*</div>*/}
-
-            {/* Preset fonts как чипы */}
             <div className="flex flex-wrap gap-2 max-w-xs">
                 {PRESET_FONTS.map((font) => {
-                    const active = value === font;
+                    const active = fontFamily === font;
                     return (
                         <Button
                             key={font}
                             type="button"
                             variant="text"
                             size="sm"
-                            onClick={() => onChange(font)}
+                            onClick={() => setFontFamily(font)}
                             className={clsx(
-                                "px-2 py-1 text-xs font-medium border ",
+                                "px-2 py-1 text-xs font-medium border",
                                 "transition-colors",
                                 active
                                     ? "border-green-400"
@@ -115,23 +108,21 @@ export const FontSelector: React.FC<FontSelectorProps> = ({ value, onChange }) =
                 })}
             </div>
 
-            {/* Custom font name */}
             <Input
                 charWidth={20}
                 label="Custom font family"
                 placeholder="e.g. Eurostile, Gotham, Oswald..."
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
+                value={fontFamily}
+                onChange={(e) => setFontFamily(e.target.value)}
                 layout="vertical"
                 wrapperClassName="text-xs"
                 inputClassName="text-sm"
             />
 
-             {/*Подпись-примечание*/}
             <div className="text-[11px] text-slate-400">
                 <p>The timer will use this font if it&apos;s available in the system</p>
-                <p>  or loaded via CSS.</p>
-                {!isPreset && value.trim() !== "" && (
+                <p>or loaded via CSS.</p>
+                {!isPreset && fontFamily.trim() !== "" && (
                     <span className="text-sky-400"> (custom)</span>
                 )}
             </div>

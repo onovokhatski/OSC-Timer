@@ -1,20 +1,16 @@
 import React from "react";
 import { Input } from "../ui/Input";
 import { Toggle } from "../ui/Toggle";
+import { useDisplayContext } from "../../context/AppContext";
 
-interface HeaderStatusProps {
-    label: string;
-    showStatus: boolean;
-    setLabel: (v: string) => void;
-    toggleShowStatus: () => void;
-}
+export const HeaderStatusControls: React.FC = () => {
+    const {
+        label,
+        showStatus,
+        setLabel,
+        toggleShowStatus,
+    } = useDisplayContext();
 
-export const HeaderStatusControls: React.FC<HeaderStatusProps> = ({
-                                                                      label,
-                                                                      showStatus,
-                                                                      setLabel,
-                                                                      toggleShowStatus,
-                                                                  }) => {
     return (
         <div className="rounded-xl border border-slate-700/50 bg-slate-900/40 p-4 flex flex-col gap-3">
             <div className="text-xs uppercase tracking-[0.2em] text-slate-400">
