@@ -52,14 +52,14 @@ export const TimerDisplay: React.FC = () => {
             ].join(" ")}
         >
             <div className="flex flex-col">
-            <div>
-                <div className="text-xs tracking-[0.12em] uppercase opacity-60 mb-1">
-                    OSC Timer
+                <div>
+                    <div className="text-xs tracking-[0.12em] uppercase opacity-60 mb-1">
+                        OSC Timer
+                    </div>
+                    <h1 className="text-xl font-semibold opacity-90 m-0">
+                        Control Panel
+                    </h1>
                 </div>
-                <h1 className="text-xl font-semibold opacity-90 m-0">
-                    Control Panel
-                </h1>
-            </div>
 
             <div className="my-10 flex justify-center">
                 <div

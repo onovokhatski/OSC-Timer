@@ -44,7 +44,7 @@ let httpServer = null;
 // HTTP server config (for external timer-page)
 // ---------------------------
 let httpConfig = {
-    enabled: false,
+    enabled: true,
     port: 7010,
 };
 

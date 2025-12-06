@@ -48,20 +48,6 @@ export const circularDesign: TimerDesign = (() => {
     // ─────────────────────────────────────────────
     //
 
-    const applyPageTransparency = (isTransparent: boolean, theme: DisplayConfig["theme"]) => {
-        const html = document.documentElement;
-        const body = document.body;
-
-        if (isTransparent) {
-            html.style.backgroundColor = "transparent";
-            body.style.backgroundColor = "transparent";
-        } else {
-            const solid = theme === "light" ? "#f9fafb" : "#020617";
-            html.style.backgroundColor = solid;
-            body.style.backgroundColor = solid;
-        }
-    };
-
     const applyFont = (font: string | undefined) => {
         timeEl.style.fontFamily = font ?? "system-ui, sans-serif";
     };
@@ -194,7 +180,7 @@ export const circularDesign: TimerDesign = (() => {
             timeEl.style.fontFamily = "system-ui, sans-serif";
             timeEl.style.color = "#e5f9ff";
 
-            api.root.appendChild(timeEl);
+            container.appendChild(timeEl);
         },
 
         applyConfig(config: DisplayConfig) {
@@ -205,7 +191,6 @@ export const circularDesign: TimerDesign = (() => {
             applyDigitColor(config.digitColor);
             applyFont(config.fontFamily);
             applySize(config.size);
-            applyPageTransparency(config.pageTransparent === true, config.theme);
         },
 
         updateState(state: TimerState) {

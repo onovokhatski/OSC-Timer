@@ -106,32 +106,28 @@ export const classicDesign: TimerDesign = (() => {
         },
 
         applyConfig(config: DisplayConfig) {
-            const root = document.documentElement;
-            const body = document.body;
-
             const digit =
                 config.digitColor ??
                 (config.theme === "light" ? "#020617" : "#f9fafb");
             digitColorCache = digit;
 
-            // прозрачность страницы
             if (config.pageTransparent) {
-                body.style.backgroundColor = "transparent";
-                root.style.setProperty("--bg-color", "transparent");
-                root.style.setProperty(
-                    "--fg-color",
-                    config.theme === "light" ? "#020617" : "#f9fafb"
-                );
+                container.style.background = "transparent";
+                container.style.boxShadow = "none";
+                barOuter.style.background = "rgba(15,23,42,0.35)";
             } else {
-                const bg =
-                    config.theme === "light" ? "#f9fafb" : "#050810";
-                const fg =
-                    config.theme === "light" ? "#020617" : "#f9fafb";
-
-                body.style.backgroundColor = bg;
-                root.style.setProperty("--bg-color", bg);
-                root.style.setProperty("--fg-color", fg);
+                if (config.theme === "light") {
+                    container.style.background = "rgba(249,250,251,0.96)";
+                    container.style.boxShadow = "0 24px 60px rgba(15,23,42,0.25)";
+                    barOuter.style.background = "rgba(148,163,184,0.35)";
+                } else {
+                    container.style.background = "rgba(15,23,42,0.9)";
+                    container.style.boxShadow = "0 24px 60px rgba(15,23,42,0.95)";
+                    barOuter.style.background = "rgba(15,23,42,1)";
+                }
             }
+
+            const root = document.documentElement;
 
             // вычисляем акцент ОДИН раз прямо в месте использования
             root.style.setProperty(

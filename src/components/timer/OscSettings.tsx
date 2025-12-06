@@ -171,6 +171,7 @@ export function OscSettings() {
             {/* Address/Port grid */}
             <div className="grid grid-cols-2 gap-3">
                 <Input
+                    charWidth={18}
                     label="Local Address"
                     value={cfg.localAddress}
                     disabled={listenAll}
@@ -183,6 +184,7 @@ export function OscSettings() {
                 />
 
                 <Input
+                    charWidth={18}
                     label="Local Port"
                     type="number"
                     value={cfg.localPort}
@@ -195,6 +197,7 @@ export function OscSettings() {
                 />
 
                 <Input
+                    charWidth={18}
                     label="Remote Address"
                     value={cfg.remoteAddress}
                     onChange={(e) =>
@@ -206,6 +209,7 @@ export function OscSettings() {
                 />
 
                 <Input
+                    charWidth={18}
                     label="Remote Port"
                     type="number"
                     value={cfg.remotePort}

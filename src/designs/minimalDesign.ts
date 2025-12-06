@@ -18,18 +18,6 @@ export const minimalDesign: TimerDesign = (() => {
     let timeEl: HTMLDivElement;
     let rootEl: HTMLDivElement;
 
-    // --- helpers to avoid duplicated fragments ---
-    const setPageBackground = (bg: string, fg: string, transparent: boolean) => {
-        const html = document.documentElement;
-        const body = document.body;
-
-        html.style.setProperty("--bg-color", transparent ? "transparent" : bg);
-        html.style.setProperty("--fg-color", fg);
-
-        body.style.backgroundColor = transparent ? "transparent" : bg;
-        if (rootEl) rootEl.style.backgroundColor = transparent ? "transparent" : bg;
-    };
-
     const resolveDigitColor = (config: DisplayConfig) =>
         config.digitColor ??
         (config.theme === "light" ? "#020617" : "#f9fafb");
@@ -60,7 +48,7 @@ export const minimalDesign: TimerDesign = (() => {
             rootEl.style.justifyContent = "center";
             rootEl.style.width = "100%";
             rootEl.style.height = "100%";
-            rootEl.style.backgroundColor = "var(--bg-color, #000000)";
+            rootEl.style.backgroundColor = "transparent";
 
             timeEl = document.createElement("div");
             timeEl.style.fontVariantNumeric = "tabular-nums";
@@ -75,20 +63,6 @@ export const minimalDesign: TimerDesign = (() => {
         },
 
         applyConfig(config: DisplayConfig) {
-            if (config.pageTransparent) {
-                // overlay mode
-                setPageBackground(
-                    "#000000",
-                    config.theme === "light" ? "#020617" : "#f9fafb",
-                    true
-                );
-            } else {
-                // normal mode
-                const bg = config.theme === "light" ? "#f9fafb" : "#000000";
-                const fg = config.theme === "light" ? "#020617" : "#f9fafb";
-                setPageBackground(bg, fg, false);
-            }
-
             // digits
             timeEl.style.color = resolveDigitColor(config);
 
