@@ -1,24 +1,11 @@
-// src/designs/circularDesign.ts
 import type { TimerDesign, DesignAPI, DisplayConfig, TimerState } from "./types";
+import { formatTime } from "./designUtils";
 
 const RADIUS = 80;
 const CENTER = 100;
 const STROKE_WIDTH = 16;
 const SEGMENTS = 12;
 const INNER_RADIUS = RADIUS - STROKE_WIDTH;
-
-function formatTime(ms: number): string {
-    const totalSec = Math.floor(ms / 1000);
-    const hours = Math.floor(totalSec / 3600);
-    const minutes = Math.floor((totalSec % 3600) / 60);
-    const seconds = totalSec % 60;
-
-    const pad = (n: number) => n.toString().padStart(2, "0");
-
-    return hours > 0
-        ? `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
-        : `${pad(minutes)}:${pad(seconds)}`;
-}
 
 export const circularDesign: TimerDesign = (() => {
     let container: HTMLDivElement;
@@ -42,11 +29,6 @@ export const circularDesign: TimerDesign = (() => {
     const segmentAngle = segmentArc / RADIUS;
     const baseAngle = -Math.PI / 2 + gapAngle / 2;
 
-    //
-    // ─────────────────────────────────────────────
-    // Helpers to remove duplication
-    // ─────────────────────────────────────────────
-    //
 
     const applyFont = (font: string | undefined) => {
         timeEl.style.fontFamily = font ?? "system-ui, sans-serif";

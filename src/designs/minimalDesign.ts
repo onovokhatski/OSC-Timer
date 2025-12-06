@@ -1,40 +1,16 @@
-// src/designs/minimalDesign.ts
 import type { TimerDesign, DesignAPI, DisplayConfig, TimerState } from "./types";
-
-function formatTime(ms: number): string {
-    const totalSeconds = Math.floor(ms / 1000);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-
-    const pad = (n: number) => n.toString().padStart(2, "0");
-
-    return hours > 0
-        ? `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
-        : `${pad(minutes)}:${pad(seconds)}`;
-}
+import { formatTime, resolveDigitColor, resolveFontFamily, mapSize } from "./designUtils";
 
 export const minimalDesign: TimerDesign = (() => {
     let timeEl: HTMLDivElement;
     let rootEl: HTMLDivElement;
 
-    const resolveDigitColor = (config: DisplayConfig) =>
-        config.digitColor ??
-        (config.theme === "light" ? "#020617" : "#f9fafb");
-
-    const resolveFontFamily = (config: DisplayConfig) =>
-        config.fontFamily ?? "system-ui, sans-serif";
-
-    const resolveFontSize = (size?: DisplayConfig["size"]) => {
-        const sizeMap = {
-            sm: "3.5rem",
-            md: "5rem",
-            lg: "7rem",
-            xl: "9rem",
-        } as const;
-
-        return sizeMap[size ?? "lg"];
-    };
+    const fontSizeMap = {
+        sm: "3.5rem",
+        md: "5rem",
+        lg: "7rem",
+        xl: "9rem",
+    } as const;
 
     const design: TimerDesign = {
         id: "minimal",
@@ -64,13 +40,13 @@ export const minimalDesign: TimerDesign = (() => {
 
         applyConfig(config: DisplayConfig) {
             // digits
-            timeEl.style.color = resolveDigitColor(config);
+            timeEl.style.color = resolveDigitColor(config, "#f9fafb");
 
             // font
             timeEl.style.fontFamily = resolveFontFamily(config);
 
             // size
-            timeEl.style.fontSize = resolveFontSize(config.size);
+            timeEl.style.fontSize = mapSize(config.size, fontSizeMap);
         },
 
         updateState(state: TimerState) {

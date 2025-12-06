@@ -1,18 +1,5 @@
-// src/designs/classicDesign.ts
 import type { TimerDesign, DesignAPI, DisplayConfig, TimerState } from "./types";
-
-function formatTime(ms: number): string {
-    const totalSeconds = Math.floor(ms / 1000);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-
-    const pad = (n: number) => n.toString().padStart(2, "0");
-
-    return hours > 0
-        ? `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
-        : `${pad(minutes)}:${pad(seconds)}`;
-}
+import { formatTime, resolveDigitColor, resolveFontFamily, mapSize } from "./designUtils";
 
 export const classicDesign: TimerDesign = (() => {
     let container: HTMLDivElement;
@@ -24,6 +11,13 @@ export const classicDesign: TimerDesign = (() => {
     let barInner: HTMLDivElement;
 
     let digitColorCache = "#f9fafb";
+
+    const fontSizeMap = {
+        sm: "3rem",
+        md: "4rem",
+        lg: "5rem",
+        xl: "6.5rem",
+    } as const;
 
     const design: TimerDesign = {
         id: "classic",
@@ -52,7 +46,15 @@ export const classicDesign: TimerDesign = (() => {
             timeEl.style.fontWeight = "600";
             timeEl.style.letterSpacing = "0.06em";
             timeEl.style.margin = "0.5rem 0 0.75rem 0";
+            timeEl.style.padding = "0 0 0 3%";
             timeEl.style.fontSize = "5rem";
+            timeEl.style.display = "flex";
+            timeEl.style.alignItems = "center";
+            // timeEl.style.justifyContent = "center";
+            timeEl.style.whiteSpace = "nowrap";
+            timeEl.style.width = "8ch";
+            timeEl.style.height = "1.2em";
+            timeEl.style.lineHeight = "1";
             timeEl.textContent = "00:00";
 
             barOuter = document.createElement("div");
@@ -106,9 +108,7 @@ export const classicDesign: TimerDesign = (() => {
         },
 
         applyConfig(config: DisplayConfig) {
-            const digit =
-                config.digitColor ??
-                (config.theme === "light" ? "#020617" : "#f9fafb");
+            const digit = resolveDigitColor(config, "#f9fafb");
             digitColorCache = digit;
 
             if (config.pageTransparent) {
@@ -143,16 +143,9 @@ export const classicDesign: TimerDesign = (() => {
 
             timeEl.style.color = digit;
 
-            timeEl.style.fontFamily =
-                config.fontFamily ?? "system-ui, sans-serif";
+            timeEl.style.fontFamily = resolveFontFamily(config);
 
-            const sizeMap = {
-                sm: "3rem",
-                md: "4rem",
-                lg: "5rem",
-                xl: "6.5rem",
-            };
-            timeEl.style.fontSize = sizeMap[config.size ?? "lg"];
+            timeEl.style.fontSize = mapSize(config.size, fontSizeMap);
 
             labelEl.textContent = config.label || "SHOW TIMER";
             statusEl.style.display = config.showStatus ? "flex" : "none";
@@ -166,7 +159,15 @@ export const classicDesign: TimerDesign = (() => {
                 root.style.getPropertyValue("--digit-color") ||
                 digitColorCache;
 
-            timeEl.textContent = formatTime(state.valueMs);
+            const formatted = formatTime(state.valueMs);
+            timeEl.textContent = formatted;
+
+            // auto width: 8ch if HH:MM:SS, 5ch if MM:SS
+            if (formatted.length > 5) {
+                timeEl.style.width = "8ch";   // includes hours
+            } else {
+                timeEl.style.width = "5ch";   // minutes + seconds only
+            }
 
             const spans = statusEl.querySelectorAll("span");
             const textSpan = spans[spans.length - 1];
