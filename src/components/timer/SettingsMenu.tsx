@@ -1,4 +1,3 @@
-// src/components/layout/SettingsMenu.tsx
 import React from "react";
 import {Button} from "../ui/Button.tsx";
 
@@ -20,21 +19,19 @@ export const SettingsMenu: React.FC<SettingsMenuProps> = ({
         { id: "osc", label: "OSC" },
     ];
 
+    // const [menuOpen, setMenuOpen] = useState(false);
+
     return (
-        <div className="flex flex-col gap-3">
-            <div className="flex">
+        <div className="flex gap-3 mr-2">
                 {tabs.map((tab) => {
                     const isActive = activeTab === tab.id;
                     return (
                         <Button
                             variant={"icon"}
                             key={tab.id}
-                            type="button"
-                            onClick={() =>
-                                onChange(isActive ? "none" : tab.id)
-                            }
+                            onClick={() => onChange(isActive ? "none" : tab.id)}
                             className={
-                                "px-0 py-0 text-s font-light bg-transparent border-none outline-none appearance-none cursor-pointer transition-colors " +
+                                "px-0 py-0 text-sm font-light bg-transparent border-none outline-none appearance-none cursor-pointer transition-colors " +
                                 (isActive
                                     ? "text-green-400"
                                     : "text-slate-400 hover:text-slate-100")
@@ -44,7 +41,6 @@ export const SettingsMenu: React.FC<SettingsMenuProps> = ({
                         </Button>
                     );
                 })}
-            </div>
         </div>
     );
 };

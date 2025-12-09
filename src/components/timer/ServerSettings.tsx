@@ -3,6 +3,9 @@ import { useHttpConfig } from "../../hooks/useHttpConfig";
 import { Input } from "../ui/Input";
 import { Toggle } from "../ui/Toggle";
 import { Button } from "../ui/Button";
+import {SettingsCard} from "../ui/SettingsCard.tsx";
+import {SectionLabel} from "../ui/SectionLabel.tsx";
+import {SettingsRow} from "../ui/SettingsRow.tsx";
 
 export const ServerSettings: React.FC = () => {
     const { enabled, port, setEnabled, setPort, apply } = useHttpConfig();
@@ -18,12 +21,12 @@ export const ServerSettings: React.FC = () => {
     }
 
     return (
-        <div className="rounded-xl border border-slate-700/50 bg-slate-900/40 p-4 flex flex-col gap-3">
-            <div className="text-xs uppercase tracking-[0.2em] text-slate-400">
+        <SettingsCard>
+            <SectionLabel>
                 HTTP server
-            </div>
+            </SectionLabel>
 
-            <div className="flex items-center justify-between gap-2">
+            <SettingsRow>
                 <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
                     Enable HTTP server
                 </span>
@@ -31,9 +34,9 @@ export const ServerSettings: React.FC = () => {
                     checked={enabled}
                     onChange={(value) => setEnabled(value)}
                 />
-            </div>
+            </SettingsRow>
 
-            <div className="flex items-center justify-between gap-2">
+            <SettingsRow>
                 <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
                     Port
                 </span>
@@ -46,7 +49,7 @@ export const ServerSettings: React.FC = () => {
                     }
                     disabled={!enabled}
                 />
-            </div>
+            </SettingsRow>
 
             <div className="flex justify-end pt-2">
                 <Button
@@ -57,6 +60,7 @@ export const ServerSettings: React.FC = () => {
                     Apply
                 </Button>
             </div>
-        </div>
+        </SettingsCard>
+
     );
 };

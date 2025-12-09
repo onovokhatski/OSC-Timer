@@ -11,7 +11,7 @@ export const TimerControls: React.FC = () => {
     } = useTimerContext();
 
     return (
-        <div className="flex gap-3 mt-1">
+        <div className="flex gap-3 mt-1 w-[500px] mx-auto">
             <Button
                 variant="primary"
                 onClick={start}

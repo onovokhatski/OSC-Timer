@@ -1,6 +1,9 @@
 import React from "react";
 import { Input } from "../ui/Input";
 import { useTimerContext } from "../../context/AppContext";
+import {SettingsCard} from "../ui/SettingsCard.tsx";
+import {SectionLabel} from "../ui/SectionLabel.tsx";
+import {HintText} from "../ui/HintText.tsx";
 
 export const CountdownControls: React.FC = () => {
     const {
@@ -15,12 +18,12 @@ export const CountdownControls: React.FC = () => {
     const disabled = mode !== "countdown" || running;
 
     return (
-        <div className="rounded-xl border p-4 bg-slate-900/40 border-slate-700/40 flex flex-col gap-3">
-            <div className="text-xs uppercase tracking-widest text-slate-400">
+        <SettingsCard>
+           <SectionLabel>
                 Countdown start
-            </div>
+           </SectionLabel>
 
-            <div className="flex gap-3">
+            <div className="flex">
                 <Input
                     charWidth={8}
                     type="number"
@@ -51,9 +54,9 @@ export const CountdownControls: React.FC = () => {
                 />
             </div>
 
-            <div className="text-[11px] text-slate-500">
+            <HintText>
                 Edits apply only in Countdown mode and when timer is stopped.
-            </div>
-        </div>
+            </HintText>
+        </SettingsCard>
     );
 };

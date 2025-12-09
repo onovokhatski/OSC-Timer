@@ -1,7 +1,9 @@
 import React from "react";
-import { useDisplayContext, useTimerContext } from "../../context/AppContext.tsx";
+import {useDisplayContext, useTimerContext} from "../../context/AppContext.tsx";
 import {TimerControls} from "./TimerControls.tsx";
 import {TimerServerPreview} from "./TimerServerPreview.tsx";
+import {SettingsRow} from "../ui/SettingsRow.tsx";
+import {SectionLabel} from "../ui/SectionLabel.tsx";
 
 export const TimerDisplay: React.FC = () => {
     const {
@@ -46,46 +48,45 @@ export const TimerDisplay: React.FC = () => {
     return (
         <section
             className={[
-                "rounded-2xl border p-6 shadow-2xl shadow-black/40",
+                "rounded-2xl border p-2 shadow-2xl shadow-black/40",
                 "flex flex-1 flex-col min-h-[620px] gap-6",
                 panelClass,
             ].join(" ")}
         >
             <div className="flex flex-col">
                 <div>
-                    <div className="text-xs tracking-[0.12em] uppercase opacity-60 mb-1">
+                    <SectionLabel>
                         OSC Timer
-                    </div>
+                    </SectionLabel>
                     <h1 className="text-xl font-semibold opacity-90 m-0">
                         Control Panel
                     </h1>
                 </div>
 
-            <div className="my-10 flex justify-center">
-                <div
-                    className={[
-                        "font-extrabold text-center",
-                        "drop-shadow-[0_0_28px_rgba(15,23,42,0.9)]",
-                        fontSizeClass,
-                        trackingClass,
-                    ].join(" ")}
-                    style={{ color: digitColor, fontFamily }}
-                >
-                    {timeString}
+                <div className="my-10 flex justify-center">
+                    <div
+                        className={[
+                            "font-extrabold text-center",
+                            "drop-shadow-[0_0_28px_rgba(15,23,42,0.9)]",
+                            fontSizeClass,
+                            trackingClass,
+                        ].join(" ")}
+                        style={{color: digitColor, fontFamily}}
+                    >
+                        {timeString}
+                    </div>
                 </div>
-            </div>
-            <div className="flex flex-wrap justify-between gap-2 text-sm opacity-80">
-                <div>
-                    Mode: <strong className="capitalize">{mode}</strong> ·{" "}
-                    {running ? "RUNNING" : "STOPPED"}
-                </div>
+                <SettingsRow>
+                    <div>
+                        Mode: <strong className="capitalize">{mode}</strong> ·{" "}
+                        {running ? "RUNNING" : "STOPPED"}
+                    </div>
 
-                <div>
-                    Design: <strong>{designId}</strong> · Theme:{" "}
-                    <strong>{theme}</strong>
-                </div>
-
-            </div>
+                    <div>
+                        Design: <strong>{designId}</strong> · Theme:{" "}
+                        <strong>{theme}</strong>
+                    </div>
+                </SettingsRow>
             </div>
             <TimerControls/>
             <TimerServerPreview/>

@@ -184,8 +184,10 @@ class TimerEngine {
         this.log("setPreset", { mode, durationMs });
 
         if (mode === "countup") {
+            // Переход в режим countup:
+            //  - не трогаем presetMs, чтобы сохранить countdown-пресет,
+            //  - durationMs для UI в режиме countup всегда null.
             this.mode = "countup";
-            this.presetMs = 0;
             this.durationMs = null;
             this.log("state after setPreset(countup)", this.getState());
             return;
@@ -222,4 +224,3 @@ class TimerEngine {
 }
 
 module.exports = TimerEngine;
-

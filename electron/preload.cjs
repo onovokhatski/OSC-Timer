@@ -49,6 +49,12 @@ contextBridge.exposeInMainWorld("oscTimerAPI", {
     setDisplayConfig: (partialConfig) => {
         ipcRenderer.send("display:setConfig", partialConfig);
     },
+    onDisplayConfig: (callback) => {
+        ipcRenderer.removeAllListeners("display:config");
+        ipcRenderer.on("display:config", (_event, cfg) => {
+            callback(cfg);
+        });
+    },
 
     // -------------------------
     // OSC config + monitor

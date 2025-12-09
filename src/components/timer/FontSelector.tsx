@@ -62,6 +62,8 @@ import clsx from "clsx";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { useDisplayContext } from "../../context/AppContext";
+import {SettingsCard} from "../ui/SettingsCard.tsx";
+import {HintText} from "../ui/HintText.tsx";
 
 const PRESET_FONTS = [
     "Inter",
@@ -82,7 +84,7 @@ export const FontSelector: React.FC = () => {
     const isPreset = PRESET_FONTS.includes(fontFamily);
 
     return (
-        <div className="rounded-xl border p-4 bg-slate-900/40 border-slate-700/40 flex flex-col gap-4">
+        <SettingsCard>
             <div className="flex flex-wrap gap-2 max-w-xs">
                 {PRESET_FONTS.map((font) => {
                     const active = fontFamily === font;
@@ -119,13 +121,13 @@ export const FontSelector: React.FC = () => {
                 inputClassName="text-sm"
             />
 
-            <div className="text-[11px] text-slate-400">
+            <HintText>
                 <p>The timer will use this font if it&apos;s available in the system</p>
                 <p>or loaded via CSS.</p>
                 {!isPreset && fontFamily.trim() !== "" && (
                     <span className="text-sky-400"> (custom)</span>
                 )}
-            </div>
-        </div>
+            </HintText>
+        </SettingsCard>
     );
 };

@@ -231,14 +231,9 @@ export function useTimerEngine() {
         if (!window.oscTimerAPI) return;
 
         if (mode === "countdown") {
+            // просто запускаем обратный отсчёт,
+            // пресет и длительность уже были проброшены через changeMode / изменение минут/секунд
             const totalMs = (countdownMinutes * 60 + countdownSeconds) * 1000;
-            // на всякий случай ещё раз синхронизируем пресет и стартуем
-            if (window.oscTimerAPI.setPreset) {
-                window.oscTimerAPI.setPreset({
-                    mode: "countdown",
-                    durationMs: totalMs,
-                });
-            }
             window.oscTimerAPI.startCountdown?.(totalMs);
         } else if (mode === "countup") {
             window.oscTimerAPI.startCountup?.();

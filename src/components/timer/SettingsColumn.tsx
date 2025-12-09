@@ -1,4 +1,3 @@
-
 import React from "react";
 import { ModeSelector } from "./ModeSelector";
 import { CountdownControls } from "./CountdownControls";
@@ -13,6 +12,7 @@ import { OscMonitor } from "./OscMonitor";
 
 import { useThemeClasses } from "../../hooks/useThemeClasses";
 import type {SettingsTab} from "./SettingsMenu.tsx";
+import {SettingsSection} from "../ui/SettingsSection.tsx";
 
 export const SettingsColumn: React.FC<{ activeTab: SettingsTab }> = ({ activeTab }) => {
     const { panelBg } = useThemeClasses();
@@ -24,33 +24,33 @@ export const SettingsColumn: React.FC<{ activeTab: SettingsTab }> = ({ activeTab
             >
 
                 {activeTab === "mode" && (
-                    <div className="flex flex-col gap-3 m-3 w-96">
+                    <SettingsSection>
                         <ModeSelector />
                         <CountdownControls />
-                    </div>
+                    </SettingsSection>
                 )}
 
                 {activeTab === "design" && (
-                    <div className="flex flex-col gap-3 m-3 w-96">
+                    <SettingsSection>
                         <DesignControls />
                         <HeaderStatusControls />
                         <SizeControls />
                         <ColorControls />
                         <FontSelector />
-                    </div>
+                    </SettingsSection>
                 )}
 
                 {activeTab === "http" && (
-                    <div className="m-3 w-96">
+                    <SettingsSection>
                         <ServerSettings />
-                    </div>
+                    </SettingsSection>
                 )}
 
                 {activeTab === "osc" && (
-                    <div className="flex flex-col gap-3 m-3 w-96">
+                    <SettingsSection>
                         <OscSettings />
                         <OscMonitor />
-                    </div>
+                    </SettingsSection>
                 )}
             </div>
         </section>

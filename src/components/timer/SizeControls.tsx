@@ -2,6 +2,9 @@ import React from "react";
 import clsx from "clsx";
 import { Button } from "../ui/Button";
 import { useDisplayContext } from "../../context/AppContext";
+import {SettingsCard} from "../ui/SettingsCard.tsx";
+import {SectionLabel} from "../ui/SectionLabel.tsx";
+import {SettingsRow} from "../ui/SettingsRow.tsx";
 
 type DisplaySize = "sm" | "md" | "lg" | "xl";
 
@@ -16,12 +19,12 @@ export const SizeControls: React.FC = () => {
     const { size, setSize } = useDisplayContext();
 
     return (
-        <div className="rounded-xl border p-4 bg-slate-900/40 border-slate-700/40 flex flex-col gap-3">
-            <div className="text-xs uppercase tracking-widest text-slate-400">
+        <SettingsCard>
+            <SectionLabel>
                 Timer size
-            </div>
+            </SectionLabel>
 
-            <div className="flex gap-2">
+            <SettingsRow>
                 {SIZE_OPTIONS.map((opt) => {
                     const active = opt.id === size;
                     return (
@@ -46,7 +49,7 @@ export const SizeControls: React.FC = () => {
                         </Button>
                     );
                 })}
-            </div>
-        </div>
+            </SettingsRow>
+        </SettingsCard>
     );
 };

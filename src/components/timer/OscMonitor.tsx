@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import { Button } from "../ui/Button";
+import {SettingsCard} from "../ui/SettingsCard.tsx";
+import {SectionLabel} from "../ui/SectionLabel.tsx";
+import { HintText } from "../ui/HintText.tsx";
+import {SettingsRow} from "../ui/SettingsRow.tsx";
 
 type OscLogEntry = {
     ts: number;
@@ -18,11 +22,11 @@ export function OscMonitor() {
     }, []);
 
     return (
-        <div className="rounded-xl border border-slate-700 bg-slate-900/60 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-                <div className="text-sm uppercase tracking-widest text-slate-300">
+        <SettingsCard>
+            <SettingsRow>
+                <SectionLabel>
                     OSC Monitor
-                </div>
+                </SectionLabel>
                 <Button
                     variant="ghost"
                     size="sm"
@@ -31,11 +35,11 @@ export function OscMonitor() {
                 >
                     Clear
                 </Button>
-            </div>
+            </SettingsRow>
 
             <div className="max-h-60 overflow-auto space-y-2 text-sm">
                 {log.length === 0 && (
-                    <div className="text-slate-500">No OSC messages yet</div>
+                    <HintText>No OSC messages yet</HintText>
                 )}
 
                 {log.map((e, i) => (
@@ -56,6 +60,6 @@ export function OscMonitor() {
                     </div>
                 ))}
             </div>
-        </div>
+        </SettingsCard>
     );
 }

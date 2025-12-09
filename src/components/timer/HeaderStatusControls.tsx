@@ -2,6 +2,9 @@ import React from "react";
 import { Input } from "../ui/Input";
 import { Toggle } from "../ui/Toggle";
 import { useDisplayContext } from "../../context/AppContext";
+import {SettingsCard} from "../ui/SettingsCard.tsx";
+import {SectionLabel} from "../ui/SectionLabel.tsx";
+import {SettingsRow} from "../ui/SettingsRow.tsx";
 
 export const HeaderStatusControls: React.FC = () => {
     const {
@@ -12,10 +15,10 @@ export const HeaderStatusControls: React.FC = () => {
     } = useDisplayContext();
 
     return (
-        <div className="rounded-xl border border-slate-700/50 bg-slate-900/40 p-4 flex flex-col gap-3">
-            <div className="text-xs uppercase tracking-[0.2em] text-slate-400">
+        <SettingsCard>
+            <SectionLabel>
                 Header &amp; status
-            </div>
+            </SectionLabel>
 
             <div className="flex flex-col gap-2">
                 <label className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
@@ -29,12 +32,12 @@ export const HeaderStatusControls: React.FC = () => {
                 />
             </div>
 
-            <div className="flex items-center justify-between gap-2">
+            <SettingsRow>
                 <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
                     Show status line
                 </span>
                 <Toggle checked={showStatus} onChange={toggleShowStatus} />
-            </div>
-        </div>
+            </SettingsRow>
+        </SettingsCard>
     );
 };

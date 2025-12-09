@@ -1,7 +1,8 @@
 import React from "react";
 import { Button } from "../ui/Button";
-import { Toggle } from "../ui/Toggle";
 import { useDisplayContext } from "../../context/AppContext";
+import {SettingsCard} from "../ui/SettingsCard.tsx";
+import {SectionLabel} from "../ui/SectionLabel.tsx";
 
 type DesignId = "classic" | "minimal" | "circular";
 
@@ -10,9 +11,7 @@ const designs: DesignId[] = ["classic", "minimal", "circular"];
 export const DesignControls: React.FC = () => {
     const {
         designId,
-        pageTransparent,
         setDesignId,
-        togglePageTransparent,
     } = useDisplayContext();
 
     const chipBase =
@@ -21,10 +20,10 @@ export const DesignControls: React.FC = () => {
     const chipIdle = "hover:text-slate-300";
 
     return (
-        <div className="rounded-xl border p-4 bg-slate-900/40 border-slate-700/40 flex flex-col gap-3">
-            <div className="text-xs uppercase tracking-widest text-slate-400">
+        <SettingsCard>
+            <SectionLabel>
                 Design
-            </div>
+            </SectionLabel>
 
             <div className="flex flex-wrap gap-2">
                 {designs.map((id) => (
@@ -40,14 +39,6 @@ export const DesignControls: React.FC = () => {
                     </Button>
                 ))}
             </div>
-
-            <div className="flex items-center justify-between text-sm">
-                <span className="text-cyan-400 ml-4">Transparent background</span>
-                <Toggle
-                    checked={pageTransparent}
-                    onChange={togglePageTransparent}
-                />
-            </div>
-        </div>
+         </SettingsCard>
     );
 };

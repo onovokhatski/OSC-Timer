@@ -1,6 +1,8 @@
 import React from "react";
 import { Button } from "../ui/Button";
 import { useTimerContext } from "../../context/AppContext";
+import {SettingsCard} from "../ui/SettingsCard.tsx";
+import {SectionLabel} from "../ui/SectionLabel.tsx";
 
 export type TimerMode = "countup" | "countdown" | "external";
 
@@ -17,10 +19,10 @@ export const ModeSelector: React.FC = () => {
         "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-medium cursor-pointer transition";
 
     return (
-        <div className="rounded-xl border p-4 bg-slate-900/40 border-slate-700/40 flex flex-col gap-3">
-            <div className="text-xs uppercase tracking-[0.2em] text-slate-400">
+        <SettingsCard>
+           <SectionLabel>
                 Mode
-            </div>
+           </SectionLabel>
 
             <div className="flex flex-wrap gap-2">
                 {modes.map((item) => {
@@ -53,6 +55,6 @@ export const ModeSelector: React.FC = () => {
                     );
                 })}
             </div>
-        </div>
+        </SettingsCard>
     );
 };

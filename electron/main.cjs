@@ -84,12 +84,25 @@ let displayConfig = {
 };
 
 // ---------------------------
+// Display config broadcast helper
+// ---------------------------
+function sendDisplayConfig() {
+    sendToAllWindows("display:config", displayConfig);
+
+    if (wsServer) {
+        wsServer.broadcast({
+            type: "config",
+            config: displayConfig,
+        });
+    }
+}
+
+// ---------------------------
 // Window
 // ---------------------------
 function sendInitialToWindow(win) {
     if (!win || win.isDestroyed()) return;
 
-    // send current timer state and display config
     if (timerEngine) {
         win.webContents.send("timer:tick", timerEngine.getState());
     }
@@ -108,6 +121,7 @@ function createWindow() {
         width: 1440,
         height: 1200,
         frame: false,
+        titleBarStyle: "hiddenInset",
         icon: path.join(__dirname, "assets", "icon.png"),
 
         webPreferences: {
@@ -131,6 +145,7 @@ function createWindow() {
     mainWindow.on("closed", () => {
         mainWindow = null;
     });
+
 }
 
 // ---------------------------
@@ -271,18 +286,27 @@ function startTicking() {
         if (!timerEngine) return;
 
         // External mode doesn't tick internally
-        if (timerEngine.mode === "external") return;
+        if (timerEngine.mode === "external") {
+            return;
+        }
+
+        // Выполняем один шаг таймера, если есть такой метод
+        if (typeof timerEngine.tick === "function") {
+            timerEngine.tick();
+        }
 
         // Auto-stop countdown at 0 (pause at 0)
         if (
             timerEngine.mode === "countdown" &&
+            typeof timerEngine.getCurrentValueMs === "function" &&
             timerEngine.getCurrentValueMs() <= 0
         ) {
-            timerEngine.stop();
-            broadcastState();
-            return;
+            if (typeof timerEngine.stop === "function") {
+                timerEngine.stop();
+            }
         }
 
+        // Рассылаем текущее состояние после тика/проверок
         broadcastState();
     }, TICK_MS);
 }
@@ -300,7 +324,14 @@ function initIPC() {
     // --- Timer commands ---
     ipcMain.on("timer:startCountup", () => {
         if (!timerEngine) return;
-        timerEngine.startCountup();
+
+        if (typeof timerEngine.startCountup === "function") {
+            timerEngine.startCountup();
+        } else if (typeof timerEngine.start === "function") {
+            // fallback для старых версий TimerEngine
+            timerEngine.start("countup");
+        }
+
         startTicking();
         broadcastState();
     });
@@ -318,41 +349,74 @@ function initIPC() {
             );
         }
 
-        timerEngine.startCountdown(timerEngine.presetMs || 0);
+        if (typeof timerEngine.startCountdown === "function") {
+            timerEngine.startCountdown(timerEngine.presetMs || 0);
+        } else if (typeof timerEngine.start === "function") {
+            // fallback: generic start with mode
+            timerEngine.start("countdown");
+        }
+
         startTicking();
         broadcastState();
     });
 
     ipcMain.on("timer:stop", () => {
         if (!timerEngine) return;
-        timerEngine.stop(); // pause
+
+        if (typeof timerEngine.stop === "function") {
+            timerEngine.stop(); // pause
+        }
+
         broadcastState();
         stopTicking();
     });
 
     ipcMain.on("timer:reset", () => {
         if (!timerEngine) return;
-        timerEngine.reset();
+
+        if (typeof timerEngine.reset === "function") {
+            timerEngine.reset();
+        }
+
         broadcastState();
     });
 
     ipcMain.on("timer:setExternalValue", (_event, ms) => {
         if (!timerEngine) return;
-        timerEngine.setExternalValue(Number(ms) || 0);
+
+        // Старый надёжный путь: TimerEngine ожидает значение в миллисекундах
+        if (typeof timerEngine.setExternalValue === "function") {
+            timerEngine.setExternalValue(Number(ms) || 0);
+        }
+
         broadcastState();
     });
 
     ipcMain.on("timer:setPreset", (_event, payload) => {
         if (!timerEngine || !payload) return;
+
         const { mode, durationMs } = payload;
         if (!mode) return;
-        timerEngine.setPreset(mode, durationMs);
+
+        if (typeof timerEngine.setPreset === "function") {
+            // Передаём durationMs как есть (может быть числом, null или undefined),
+            // чтобы TimerEngine сам решал, менять ли preset или только режим.
+            timerEngine.setPreset(mode, durationMs);
+        } else if (typeof timerEngine.setMode === "function") {
+            timerEngine.setMode(mode, durationMs);
+        }
+
         broadcastState();
     });
 
     ipcMain.on("timer:setCountdownDuration", (_event, durationMs) => {
         if (!timerEngine) return;
-        timerEngine.setCountdownDuration(durationMs);
+
+        if (typeof timerEngine.setCountdownDuration === "function") {
+            // Передаём durationMs как есть (TimerEngine сам разберётся, в каких единицах)
+            timerEngine.setCountdownDuration(durationMs);
+        }
+
         broadcastState();
     });
 
@@ -362,14 +426,7 @@ function initIPC() {
 
         displayConfig = { ...displayConfig, ...partialConfig };
 
-        sendToAllWindows("display:config", displayConfig);
-
-        if (wsServer) {
-            wsServer.broadcast({
-                type: "config",
-                config: displayConfig,
-            });
-        }
+        sendDisplayConfig();
         broadcastState();
     });
 
@@ -442,71 +499,165 @@ function handleOSC(msg, info) {
     if (oscLog.length > OSC_LOG_LIMIT) oscLog.length = OSC_LOG_LIMIT;
     sendToAllWindows("osc:log", oscLog);
 
-    // ----- command routing -----
+    // ----- командная логика -----
     const addr = msg.address;
     const rawArg = msg.args && msg.args[0] ? msg.args[0].value : undefined;
     const numArg = rawArg != null ? Number(rawArg) : NaN;
 
+    const toNumber = (v) => {
+        if (typeof v === "number") return v;
+        const n = Number(v);
+        return Number.isFinite(n) ? n : 0;
+    };
+
     switch (addr) {
+        // --- базовые команды таймера ---
         case "/timer/start": {
             if (timerEngine.mode === "countdown") {
-                timerEngine.startCountdown(timerEngine.presetMs || 0);
+                if (typeof timerEngine.startCountdown === "function") {
+                    timerEngine.startCountdown(timerEngine.presetMs || 0);
+                } else if (typeof timerEngine.start === "function") {
+                    timerEngine.start("countdown");
+                }
                 startTicking();
             } else if (timerEngine.mode === "countup") {
-                timerEngine.startCountup();
+                if (typeof timerEngine.startCountup === "function") {
+                    timerEngine.startCountup();
+                } else if (typeof timerEngine.start === "function") {
+                    timerEngine.start("countup");
+                }
                 startTicking();
             }
-            // external start ignored
+            // external start игнорируем
             broadcastState();
             break;
         }
 
         case "/timer/stop": {
-            timerEngine.stop();
+            if (typeof timerEngine.stop === "function") {
+                timerEngine.stop();
+            }
             broadcastState();
             stopTicking();
             break;
         }
 
         case "/timer/reset": {
-            timerEngine.reset();
+            if (typeof timerEngine.reset === "function") {
+                timerEngine.reset();
+            }
             broadcastState();
             break;
         }
 
+        // --- режимы ---
         case "/timer/mode/countup": {
-            timerEngine.setPreset("countup", null);
+            if (typeof timerEngine.setPreset === "function") {
+                timerEngine.setPreset("countup", null);
+            }
             broadcastState();
             break;
         }
 
         case "/timer/mode/countdown": {
-            timerEngine.setPreset("countdown", timerEngine.presetMs || 0);
-            broadcastState();
-            break;
-        }
-
-        case "/timer/setCountdown": {
-            const sec = Number.isFinite(numArg) ? numArg : 0;
-            timerEngine.setPreset("countdown", sec * 1000);
+            if (typeof timerEngine.setPreset === "function") {
+                timerEngine.setPreset(
+                    "countdown",
+                    typeof timerEngine.presetMs === "number"
+                        ? timerEngine.presetMs
+                        : 0
+                );
+            }
             broadcastState();
             break;
         }
 
         case "/timer/mode/external": {
-            timerEngine.setPreset("external", null);
+            if (typeof timerEngine.setPreset === "function") {
+                timerEngine.setPreset("external", null);
+            }
             broadcastState();
             break;
         }
 
+        // --- установка длительности обратного отсчёта (в секундах) ---
+        case "/timer/setCountdown": {
+            const sec = Number.isFinite(numArg) ? numArg : 0;
+            if (typeof timerEngine.setPreset === "function") {
+                timerEngine.setPreset("countdown", sec * 1000);
+            }
+            broadcastState();
+            break;
+        }
+
+        // --- external-значение (в секундах) ---
         case "/timer/setExternal": {
             const sec = Number.isFinite(numArg) ? numArg : 0;
-            timerEngine.setExternalValue(sec * 1000);
+            if (typeof timerEngine.setExternalValue === "function") {
+                timerEngine.setExternalValue(sec * 1000);
+            }
             broadcastState();
+            break;
+        }
+
+        // --- Display config via OSC (новые команды) ---
+        case "/display/accentColor": {
+            const color =
+                rawArg != null ? String(rawArg) : displayConfig.accentColor;
+            displayConfig = { ...displayConfig, accentColor: color };
+            sendDisplayConfig();
+            break;
+        }
+
+        case "/display/digitsColor": {
+            const color =
+                rawArg != null ? String(rawArg) : displayConfig.digitColor;
+            displayConfig = { ...displayConfig, digitColor: color };
+            sendDisplayConfig();
+            break;
+        }
+
+        case "/display/transparent": {
+            const v =
+                typeof rawArg === "boolean"
+                    ? rawArg
+                    : toNumber(rawArg) !== 0;
+            displayConfig = { ...displayConfig, pageTransparent: v };
+            sendDisplayConfig();
+            break;
+        }
+
+        case "/display/label": {
+            const text =
+                rawArg != null ? String(rawArg) : displayConfig.label;
+            displayConfig = { ...displayConfig, label: text };
+            sendDisplayConfig();
+            break;
+        }
+
+        // --- HTTP enabled via OSC (новая команда) ---
+        case "/http/enabled": {
+            const v =
+                typeof rawArg === "boolean"
+                    ? rawArg
+                    : toNumber(rawArg) !== 0;
+
+            httpConfig.enabled = v;
+
+            if (!isDev) {
+                if (httpConfig.enabled) {
+                    startHttpServer();
+                } else {
+                    stopHttpServer();
+                }
+            }
+
+            sendToAllWindows("http:config", httpConfig);
             break;
         }
 
         default:
+            // другие адреса сейчас не обрабатываем
             break;
     }
 }
