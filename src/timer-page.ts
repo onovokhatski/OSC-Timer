@@ -15,40 +15,6 @@ const rootEl = document.getElementById('timer-root') as HTMLElement;
 if (!rootEl) {
     throw new Error('#timer-root not found');
 }
-// rootEl.style.background = 'transparent';
-rootEl.innerHTML = "";
-rootEl.removeAttribute("style");
-rootEl.style.background = "transparent";
-rootEl.style.display = "flex";
-rootEl.style.alignItems = "center";
-rootEl.style.justifyContent = "center";
-rootEl.style.width = "100%";
-rootEl.style.height = "100%";
-
-function applyPageTheme(config: DisplayConfig) {
-    const html = document.documentElement;
-    const body = document.body;
-
-    const isTransparent = config.pageTransparent === true;
-    const theme = config.theme ?? "dark";
-
-    if (isTransparent) {
-        html.style.backgroundColor = "transparent";
-        body.style.backgroundColor = "transparent";
-        html.style.setProperty("--bg-color", "transparent");
-        html.style.setProperty(
-            "--fg-color",
-            theme === "light" ? "#020617" : "#f9fafb"
-        );
-    } else {
-        const bg = theme === "light" ? "#f9fafb" : "#020617";
-        const fg = theme === "light" ? "#020617" : "#f9fafb";
-        html.style.backgroundColor = bg;
-        body.style.backgroundColor = bg;
-        html.style.setProperty("--bg-color", bg);
-        html.style.setProperty("--fg-color", fg);
-    }
-}
 
 rootEl.innerHTML = "";
 rootEl.removeAttribute("style");
