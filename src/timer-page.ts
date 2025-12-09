@@ -1,5 +1,3 @@
-// src/timer-page.ts
-
 import { classicDesign } from './designs/classicDesign';
 import { minimalDesign } from './designs/minimalDesign';
 import { circularDesign } from './designs/circularDesign';

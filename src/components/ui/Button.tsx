@@ -1,7 +1,7 @@
 import React from "react";
 import clsx from "clsx";
 
-type ButtonVariant = "primary" | "secondary" | "danger" | "ghost" | "text";
+type ButtonVariant = "primary" | "secondary" | "danger" | "ghost" | "text"| "icon";
 type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -48,6 +48,8 @@ export const Button: React.FC<ButtonProps> = ({
 
         text:
             "bg-transparent text-slate-400 active:text-slate-100 hover:bg-transparent shadow-none",
+        icon:
+            "bg-transparent hover:bg-slate-700/40",
     };
 
     const sizes: Record<ButtonSize, string> = {

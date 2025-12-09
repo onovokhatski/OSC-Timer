@@ -30,12 +30,6 @@ export default defineConfig(({ mode }) => {
             // чтобы timer.html, favicon и т.п. лежали рядом как статик
             assetsDir: "assets",
 
-            // rollupOptions: {
-            //     // index.html — основной вход, timer.html копируется из public автоматически
-            //     input: {
-            //         main: path.resolve(__dirname, "index.html"),
-            //     },
-            // },
             rollupOptions: {
                 input: {
                     main: path.resolve(__dirname, "index.html"),
@@ -47,6 +41,11 @@ export default defineConfig(({ mode }) => {
         // удобно для дебага в прод-renderer
         define: {
             __DEV__: JSON.stringify(isDev),
+        },
+        test: {
+            globals: true,
+            environment: "jsdom",
+            setupFiles: "./vitest.setup.ts", // необязательно, но удобно
         },
     };
 });

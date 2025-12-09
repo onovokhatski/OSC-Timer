@@ -105,8 +105,9 @@ function sendInitialToWindow(win) {
 
 function createWindow() {
     mainWindow = new BrowserWindow({
-        width: 1200,
+        width: 1440,
         height: 1200,
+        frame: false,
         icon: path.join(__dirname, "assets", "icon.png"),
 
         webPreferences: {

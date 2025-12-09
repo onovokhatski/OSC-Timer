@@ -47,7 +47,7 @@ export const TimerDisplay: React.FC = () => {
         <section
             className={[
                 "rounded-2xl border p-6 shadow-2xl shadow-black/40",
-                "flex flex-col min-h-[620px] gap-6",
+                "flex flex-1 flex-col min-h-[620px] gap-6",
                 panelClass,
             ].join(" ")}
         >

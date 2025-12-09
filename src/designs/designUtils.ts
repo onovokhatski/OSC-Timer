@@ -27,7 +27,7 @@ export function resolveFontFamily(config: DisplayConfig): string {
 }
 
 export function mapSize<T extends string>(
-    size: DisplayConfig["size"],
+    size: DisplayConfig["size"] | undefined,
     map: Record<NonNullable<DisplayConfig["size"]>, T>,
     defaultKey: NonNullable<DisplayConfig["size"]> = "lg"
 ): T {
