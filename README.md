@@ -531,18 +531,5 @@ Planned extensions of protocol:
 
 ---
 
-## License
-
-[Add your license here]
-
----
-
-## Contributing
-
-[Add contribution guidelines if applicable]
-
----
-
 **Version**: 1.0  
-**Last Updated**: 2025-01-27
 # OSC-Timer
